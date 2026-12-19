@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hostel Management System | Dr.MCET, Pollachi</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <span>Dr. Mahalingam College of Engineering and Technology (An Autonomous Institution) &bull; Pollachi - 642003, Tamil Nadu</span>
+      <span>Hostel Office: +91 4259 236030 &bull; Email: principal@drmcet.ac.in</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand-lockup">
+        <img src="/assets/drmcet-crest.svg" alt="Dr.MCET Crest" class="brand-crest" />
+        <div class="brand-titles">
+          <h1>Dr.MCET Smart Hostel Portal</h1>
+          <p>Dr. Mahalingam College of Engineering and Technology &bull; Pollachi</p>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="mainNavLinks">
+        <a href="#about">About Hostel</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#attendance">Smart Attendance</a>
+        <a href="#mess">Mess Info</a>
+        <a href="#location">GPS Map</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="login-dropdown-wrap">
+          <button type="button" class="btn btn-primary" id="loginDropdownBtn" aria-expanded="false">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+            Login Portal
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div class="login-popup-menu" id="loginPopupMenu" role="menu">
+            <div class="login-popup-title">Select Role-Based Portal</div>
+            <a href="/login.html?role=student" class="portal-option" role="menuitem">
+              <div class="portal-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div>
+                <strong>Student Login</strong>
+                <span>Attendance, Face Auth, Leave &amp; Mess</span>
+              </div>
+            </a>
+            <a href="/login.html?role=parent" class="portal-option" role="menuitem">
+              <div class="portal-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <strong>Parent Login</strong>
+                <span>Ward Attendance &amp; Leave Confirmation</span>
+              </div>
+            </a>
+            <a href="/login.html?role=warden" class="portal-option" role="menuitem">
+              <div class="portal-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <strong>Warden Login</strong>
+                <span>Roll Call, Leave Approvals &amp; Complaints</span>
+              </div>
+            </a>
+            <a href="/login.html?role=admin" class="portal-option" role="menuitem">
+              <div class="portal-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <div>
+                <strong>Admin Login</strong>
+                <span>Master Control, Rooms, Users &amp; Audits</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Menu">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">Dr.MCET Digital Campus Initiative &bull; Pollachi</div>
+        <h2>Smart Hostel Attendance &amp; Management System</h2>
+        <p class="lead">
+          Welcome to the centralized digital hostel portal for Dr. Mahalingam College of Engineering and Technology.
+          Seamlessly connecting hostellers, parents, wardens, and administrators with OpenCV face verification,
+          GPS geofence validation, digital leave workflows, and real-time grievance tracking.
+        </p>
+        <div class="hero-actions">
+          <a href="/login.html?role=student" class="btn btn-blue">Student Portal</a>
+          <a href="/login.html?role=parent" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.35);">Parent Monitoring</a>
+          <a href="#location" class="btn btn-outline" style="background:transparent;color:#dbeafe;border-color:rgba(147,197,253,0.4);">View Hostel GPS Map</a>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="hero-stat-box">
+            <div class="num" id="statStudents">0</div>
+            <div class="lbl">Demo Hostellers</div>
+          </div>
+          <div class="hero-stat-box">
+            <div class="num" id="statHostels">0</div>
+            <div class="lbl">Hostel Complexes</div>
+          </div>
+          <div class="hero-stat-box">
+            <div class="num" id="statRooms">0</div>
+            <div class="lbl">Configured Rooms</div>
+          </div>
+          <div class="hero-stat-box">
+            <div class="num" id="statAttendance">0</div>
+            <div class="lbl">Attendance Logs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media-card">
+        <img src="/assets/hostel-hero.jpg" alt="Dr.MCET Hostel Building Campus View" />
+        <div class="hero-media-caption">
+          <div>
+            <strong>Dr.MCET Residential Hostel Campus</strong><br />
+            <span>Mackkinaickenpatti, Udumalai Road, Pollachi</span>
+          </div>
+          <span class="badge badge-info">10.6547&deg; N, 77.0458&deg; E</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Hostel & Live Notices -->
+  <section class="section-block" id="about">
+    <div class="container">
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <div class="section-head" style="margin-bottom:16px;">
+            <div class="section-eyebrow">About Dr.MCET Hostels</div>
+            <h3>A Safe, Disciplined Home-Away-From-Home</h3>
+            <p>
+              Dr. Mahalingam College of Engineering and Technology provides separate, well-secured residential
+              blocks for Men and Women within the lush campus along Udumalai Road, Pollachi.
+            </p>
+          </div>
+          <div class="card">
+            <p style="margin-bottom:10px;">
+              Hostel blocks offer single, double, and multi-sharing rooms furnished with individual cots, study tables,
+              cupboards, ceiling fans, and high-speed Wi-Fi connectivity. Resident wardens, deputy wardens, and proctors
+              ensure academic mentoring, evening curfew discipline, and round-the-clock safety.
+            </p>
+            <p>
+              This Smart Hostel Management System digitizes daily morning &amp; evening roll calls, parent-verified
+              outpass/leave approvals, vegetarian dining schedules, and transparent maintenance tracking.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head" style="margin-bottom:16px;">
+            <div class="section-eyebrow">Campus Circulars</div>
+            <h3>Latest Hostel Announcements</h3>
+          </div>
+          <div id="publicAnnouncementsList" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card"><p>Loading campus notices...</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hostel Facilities -->
+  <section class="section-block alt" id="facilities">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Residential Infrastructure</div>
+        <h3>Hostel Facilities at Dr.MCET</h3>
+        <p>Comprehensive campus amenities supporting student academics, wellness, and daily convenience.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h4>Campus Wi-Fi &amp; Reading Rooms</h4>
+          <p>Dedicated high-speed internet browsing centers and quiet hostel reading rooms with mini-libraries for late-evening study.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          </div>
+          <h4>Pure Vegetarian Mess &amp; Dining</h4>
+          <p>Modern hygienic kitchen and spacious dining halls serving nutritious vegetarian South Indian meals on a transparent dividing system.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h4>On-Campus Medical Dispensary</h4>
+          <p>Resident medical officer and healthcare center inside the campus with emergency transport support available 24/7.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h4>24/7 Security &amp; Curfew Control</h4>
+          <p>Gated perimeter security, biometric roll call verification, and automated SMS/in-app updates to parents for leave &amp; attendance.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          </div>
+          <h4>Sports, Gym &amp; Recreation</h4>
+          <p>Access to fitness gymnasium, indoor games (chess, carrom, table tennis), and floodlit outdoor courts for basketball &amp; volleyball.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h4>Laundry, ATM &amp; Campus Stores</h4>
+          <p>In-house laundry, Xerox/DTP, stationery depot, canteen, post office, and nationalized bank ATMs within walking distance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attendance Management Overview -->
+  <section class="section-block" id="attendance">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Biometric &amp; Algorithmic Core</div>
+        <h3>Smart Attendance Architecture</h3>
+        <p>Combining Python OpenCV identity verification, HTML5 GPS geofencing, and a compiled C analytics engine.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h4>1. Consent-First Face Auth</h4>
+          <p>Students grant explicit biometric consent before Python OpenCV extracts and hashes facial descriptors with multi-frame liveness checks.</p>
+        </div>
+        <div class="card">
+          <h4>2. Geofence Validation</h4>
+          <p>Browser GPS verifies proximity within 450m of Dr.MCET Pollachi hostels. GPS alone never marks attendance without identity verification.</p>
+        </div>
+        <div class="card">
+          <h4>3. C-Native Processing</h4>
+          <p>A compiled C module (<code>attendance_processor</code>) computes exact attendance percentages, streaks, monthly breakdowns, and shortage alerts.</p>
+        </div>
+        <div class="card">
+          <h4>4. Warden Manual Fallback</h4>
+          <p>If camera hardware is unavailable, students can submit a manual verification fallback request reviewed and approved by the Hostel Warden.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Today's Mess Preview -->
+  <section class="section-block alt" id="mess">
+    <div class="container">
+      <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="section-eyebrow">Hygienic Pure Vegetarian Dining</div>
+          <h3>Today's Hostel Mess Menu (<span id="landingMessDay">Today</span>)</h3>
+          <p>Separate spacious dining halls operating on a transparent monthly dividing system.</p>
+        </div>
+        <a href="/login.html?role=student" class="btn btn-outline">Login for Full Weekly Menu</a>
+      </div>
+      <div class="grid-4" id="landingMessGrid">
+        <div class="card"><p>Loading today's menu...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GPS Hostel Location Map -->
+  <section class="section-block" id="location">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Verified Pollachi Campus Coordinates</div>
+        <h3>Hostel GPS Location &amp; Geofence Check</h3>
+        <p>Verified campus coordinates: 10.6547&deg; N, 77.0458&deg; E &mdash; Udumalai Road, Mackkinaickenpatti, Pollachi - 642003.</p>
+      </div>
+
+      <div class="grid-2" style="align-items:stretch;">
+        <div class="map-container" id="landingHostelMap"></div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h4>Dr.MCET Campus &amp; Hostel Geofence</h4>
+            <p style="margin-bottom:14px;">
+              Check your current distance from the Dr.MCET Hostel Complex using your browser's Geolocation API (permission requested only on click).
+            </p>
+            <div style="background:var(--blue-50);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--blue-100);margin-bottom:14px;">
+              <div style="font-size:0.84rem;color:var(--slate-700);">
+                <strong>Hostel Marker:</strong> 10.6547&deg; N, 77.0458&deg; E<br />
+                <strong>Allowed Geofence Radius:</strong> 450 meters<br />
+                <strong>Your Distance:</strong> <span id="landingGpsStatus">Click below to check GPS distance</span>
+              </div>
+            </div>
+            <p style="font-size:0.82rem;color:var(--slate-500);">
+              Security Policy: GPS coordinates validate physical campus eligibility only and cannot mark attendance on their own without Face Authentication or Warden verification.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <button type="button" class="btn btn-primary" id="landingCheckGpsBtn">Check My Distance</button>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=10.6547,77.0458" target="_blank" rel="noopener" class="btn btn-outline">Google Maps Directions</a>
+            <a href="https://www.openstreetmap.org/?mlat=10.6547&mlon=77.0458#map=17/10.6547/77.0458" target="_blank" rel="noopener" class="btn btn-outline">OpenStreetMap</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="section-block alt" id="contact">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Campus Administration</div>
+        <h3>Hostel Office &amp; Contact Information</h3>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Institution Address</h4>
+          <p>Dr. Mahalingam College of Engineering and Technology (Dr.MCET)<br />Udumalai Road, Mackkinaickenpatti (Post),<br />Pollachi - 642003, Coimbatore District, Tamil Nadu</p>
+        </div>
+        <div class="card">
+          <h4>Phone &amp; Emergency Lines</h4>
+          <p>College / Hostel Office: <strong>+91 4259 236030</strong><br />Alternate Lines: +91 4259 236040 / 236050<br />WhatsApp Helpdesk: +91 99429 55540</p>
+        </div>
+        <div class="card">
+          <h4>Official Email &amp; Timings</h4>
+          <p>Principal: principal@drmcet.ac.in<br />Hostel Portal Demo Support: hosteladmin@drmcet.ac.in<br />Office Hours: Mon&ndash;Sat, 8:30 AM &ndash; 5:30 PM</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Dr. Mahalingam College of Engineering and Technology (Dr.MCET)</strong> &mdash; Smart Hostel Attendance &amp; Management System
+      </div>
+      <div>Pollachi - 642003, Tamil Nadu &bull; Demo Academic Portal</div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/script.js"></script>
+  <script>
+    (async function () {
+      const { apiFetch, animateCounter, escapeHtml, renderHostelMap, haversineMeters, DRMCET_COORDS, showToast } = window.McetPortal;
+
+      renderHostelMap("landingHostelMap");
+
+      try {
+        const stats = await apiFetch("/api/public/stats");
+        animateCounter(document.getElementById("statStudents"), stats.total_students);
+        animateCounter(document.getElementById("statHostels"), stats.total_hostels);
+        animateCounter(document.getElementById("statRooms"), stats.total_rooms);
+        animateCounter(document.getElementById("statAttendance"), stats.attendance_records);
+      } catch (_) {}
+
+      try {
+        const annData = await apiFetch("/api/notifications/announcements");
+        const box = document.getElementById("publicAnnouncementsList");
+        if (annData.announcements && annData.announcements.length) {
+          box.innerHTML = annData.announcements.map((a) => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                <strong style="color:var(--navy-900);">${escapeHtml(a.title)}</strong>
+                <span class="badge ${a.priority === "Urgent" ? "badge-danger" : (a.priority === "Important" ? "badge-warning" : "badge-info")}">${escapeHtml(a.priority)}</span>
+              </div>
+              <p>${escapeHtml(a.body)}</p>
+              <div style="font-size:0.74rem;color:var(--slate-500);margin-top:6px;">Posted: ${escapeHtml(a.created_at)}</div>
+            </div>
+          `).join("");
+        } else {
+          box.innerHTML = `<div class="card"><p>No active announcements right now.</p></div>`;
+        }
+      } catch (_) {}
+
+      try {
+        const messData = await apiFetch("/api/mess/menu");
+        document.getElementById("landingMessDay").textContent = messData.today || "Today";
+        const grid = document.getElementById("landingMessGrid");
+        if (messData.todays_meals && messData.todays_meals.length) {
+          grid.innerHTML = messData.todays_meals.map((m) => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h4 style="margin:0;">${escapeHtml(m.meal_type)}</h4>
+                ${m.is_special ? '<span class="badge badge-warning">Special</span>' : '<span class="badge badge-info">Veg</span>'}
+              </div>
+              <div style="font-size:0.78rem;color:var(--blue-600);font-weight:600;margin-bottom:6px;">${escapeHtml(m.meal_time)}</div>
+              <p>${escapeHtml(m.items)}</p>
+            </div>
+          `).join("");
+        }
+      } catch (_) {}
+
+      const gpsBtn = document.getElementById("landingCheckGpsBtn");
+      const gpsStatus = document.getElementById("landingGpsStatus");
+      if (gpsBtn) {
+        gpsBtn.addEventListener("click", () => {
+          if (!navigator.geolocation) {
+            gpsStatus.textContent = "Geolocation not supported by this browser.";
+            return;
+          }
+          gpsStatus.textContent = "Requesting GPS permission...";
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+              const dist = haversineMeters(coords.lat, coords.lng, DRMCET_COORDS.lat, DRMCET_COORDS.lng);
+              const inside = dist <= DRMCET_COORDS.radiusM;
+              gpsStatus.innerHTML = `<strong>${dist} m</strong> (${inside ? "Inside Hostel Geofence" : "Outside Hostel Geofence"})`;
+              renderHostelMap("landingHostelMap", coords);
+              showToast(`Location verified: ${dist} meters from Dr.MCET Hostel.`, inside ? "success" : "info");
+            },
+            (err) => {
+              gpsStatus.textContent = `Permission denied or unavailable (${err.message}).`;
+              showToast("GPS permission declined or unavailable.", "error");
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

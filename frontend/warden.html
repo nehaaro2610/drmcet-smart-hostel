@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warden Control Panel | Dr.MCET Smart Hostel System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="dashboardSidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/drmcet-crest.svg" alt="Dr.MCET" />
+        <div>
+          <h2>Dr.MCET Hostel</h2>
+          <span>Warden Control Panel</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="sidebar-link active" data-tab="overview">Dashboard Overview</button>
+        <button type="button" class="sidebar-link" data-tab="attendance">Roll Call &amp; Late Entries</button>
+        <button type="button" class="sidebar-link" data-tab="verifications">Face &amp; Pending Reviews</button>
+        <button type="button" class="sidebar-link" data-tab="rooms">Room-Wise Attendance</button>
+        <button type="button" class="sidebar-link" data-tab="leaves">Leave Approvals</button>
+        <button type="button" class="sidebar-link" data-tab="complaints">Complaint Management</button>
+        <button type="button" class="sidebar-link" data-tab="mess">Mess Menu Updates</button>
+        <button type="button" class="sidebar-link" data-tab="students">Student Search &amp; C-Stats</button>
+        <button type="button" class="sidebar-link" data-tab="notices">Announcements &amp; Alerts</button>
+        <button type="button" class="sidebar-link" data-tab="logout">Logout</button>
+      </nav>
+      <div class="sidebar-footer">Dr.MCET Warden Supervision</div>
+    </aside>
+
+    <div class="main-workspace">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn">Menu</button>
+          <div class="topbar-title">
+            <h1 id="wPageTitle">Warden Dashboard</h1>
+            <p id="wHostelInfo">Dr. Mahalingam College of Engineering and Technology, Pollachi</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <a href="/api/attendance/export" class="btn btn-outline btn-sm">Export Attendance CSV</a>
+          <div class="user-pill" id="topWardenPill">Warden</div>
+        </div>
+      </header>
+
+      <main class="workspace-content">
+        <!-- OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Hostel Students</div>
+              <div class="kpi-value" id="wkTotal">0</div>
+              <div class="kpi-sub">Active &amp; On-Leave residents</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">Present Today</div>
+              <div class="kpi-value" id="wkPresent">0</div>
+              <div class="kpi-sub" id="wkLateSub">0 late entries today</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">Absent Today</div>
+              <div class="kpi-value" id="wkAbsent">0</div>
+              <div class="kpi-sub">Flagged for parent alert</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-label">On Approved Leave</div>
+              <div class="kpi-value" id="wkLeave">0</div>
+              <div class="kpi-sub">Active approved outpasses</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-label">Pending Leave Requests</div>
+              <div class="kpi-value" id="wkPendingLeaves">0</div>
+              <div class="kpi-sub">Awaiting Warden review</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">Pending Complaints</div>
+              <div class="kpi-value" id="wkPendingCmp">0</div>
+              <div class="kpi-sub">Open maintenance issues</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4>Today's Attendance Distribution</h4>
+              <div class="chart-box"><canvas id="wTodayChart"></canvas></div>
+            </div>
+            <div class="card">
+              <h4>C-Engine Resident Percentage Overview</h4>
+              <div class="chart-box"><canvas id="wBatchChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROLL CALL & LATE ENTRIES -->
+        <section class="tab-panel" id="tab-attendance">
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h4 style="margin:0;">Daily Roll Call &amp; Manual Entry</h4>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="date" id="wFilterDate" class="form-control" style="width:auto;" />
+                <select id="wFilterSession" class="form-control" style="width:auto;">
+                  <option value="">All Sessions</option>
+                  <option value="MORNING">Morning</option>
+                  <option value="EVENING">Evening</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="wApplyFilterBtn">Filter</button>
+              </div>
+            </div>
+            <form id="wardenMarkForm" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--slate-200);">
+              <div class="form-grid" style="grid-template-columns:repeat(4,1fr);">
+                <div class="form-group">
+                  <label for="wmStudent">Student</label>
+                  <select id="wmStudent" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="wmSession">Session</label>
+                  <select id="wmSession" class="form-control">
+                    <option value="MORNING">MORNING</option>
+                    <option value="EVENING" selected>EVENING</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wmStatus">Status</label>
+                  <select id="wmStatus" class="form-control">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Late">Late</option>
+                    <option value="On Leave">On Leave</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wmRemarks">Remarks</label>
+                  <input type="text" id="wmRemarks" class="form-control" placeholder="Warden roll call" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-blue btn-sm">Record Attendance</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h4>Attendance Report (<span id="wReportDateLabel">Today</span>)</h4>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="data-table">
+                <thead><tr><th>Reg No</th><th>Name</th><th>Room</th><th>Session</th><th>Status</th><th>Time</th><th>Method</th><th>Late Min</th><th>Verification</th></tr></thead>
+                <tbody id="wDayRecordsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- FACE & PENDING VERIFICATIONS -->
+        <section class="tab-panel" id="tab-verifications">
+          <div class="card" style="margin-bottom:20px;">
+            <h4>Pending Manual Fallback &amp; Out-of-Geofence Attendance Reviews</h4>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="data-table">
+                <thead><tr><th>Date &amp; Session</th><th>Student</th><th>Room</th><th>Method</th><th>Remarks</th><th>Action</th></tr></thead>
+                <tbody id="wPendingReviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>OpenCV Face Verification Audit Log</h4>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="data-table">
+                <thead><tr><th>Timestamp</th><th>Student</th><th>Action</th><th>Score</th><th>Liveness</th><th>Status</th><th>Notes / Reason</th></tr></thead>
+                <tbody id="wFaceRecordsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROOM-WISE -->
+        <section class="tab-panel" id="tab-rooms">
+          <div class="card">
+            <h4>Room-Wise Attendance Summary</h4>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead><tr><th>Block</th><th>Room</th><th>Total Residents</th><th>Present</th><th>On Leave</th><th>Absent</th><th>Unmarked</th></tr></thead>
+                <tbody id="wRoomWiseBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEAVES -->
+        <section class="tab-panel" id="tab-leaves">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <h4 style="margin:0;">Student Leave Requests &amp; Active Outpasses</h4>
+              <select id="wLeaveStatusFilter" class="form-control" style="width:auto;">
+                <option value="">All Requests</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Currently On Leave (Approved)</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Student</th><th>Type &amp; Destination</th><th>Dates</th><th>Parent Confirm</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="wLeavesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPLAINTS -->
+        <section class="tab-panel" id="tab-complaints">
+          <div class="card">
+            <h4>Hostel Grievance &amp; Maintenance Desk</h4>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Student &amp; Room</th><th>Category &amp; Issue</th><th>Priority</th><th>Status &amp; Staff</th><th>Update</th></tr></thead>
+                <tbody id="wComplaintsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESS MENU -->
+        <section class="tab-panel" id="tab-mess">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h4>Add / Update Daily Mess Meal</h4>
+              <form id="wMessForm">
+                <div class="form-group">
+                  <label for="wmDay">Day of Week</label>
+                  <select id="wmDay" class="form-control">
+                    <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                    <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wmMealType">Meal Type</label>
+                  <select id="wmMealType" class="form-control">
+                    <option>Breakfast</option><option>Lunch</option><option>Evening Snacks</option><option>Dinner</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wmMealTime">Serving Time</label>
+                  <input type="text" id="wmMealTime" class="form-control" value="07:15 AM - 08:45 AM" required />
+                </div>
+                <div class="form-group">
+                  <label for="wmItems">Food Items (Pure Vegetarian)</label>
+                  <textarea id="wmItems" class="form-control" rows="2" required placeholder="e.g. Idli, Sambar, Coconut Chutney, Coffee"></textarea>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:0.86rem;">
+                  <input type="checkbox" id="wmSpecial" /> Mark as Special Menu
+                </label>
+                <button type="submit" class="btn btn-primary">Save Mess Menu</button>
+              </form>
+            </div>
+            <div class="card">
+              <h4>Current Mess Items</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Day &amp; Meal</th><th>Items</th><th>Delete</th></tr></thead>
+                  <tbody id="wMessBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STUDENTS SEARCH & C-STATS -->
+        <section class="tab-panel" id="tab-students">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h4 style="margin:0;">Student Directory &amp; C-Engine Attendance Report</h4>
+                <small style="color:var(--slate-500);" id="wCEngineLabel">Engine: C-Native</small>
+              </div>
+              <input type="search" id="wStudentSearch" class="form-control" style="max-width:280px;" placeholder="Search reg no, name, room..." />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Reg No</th><th>Name</th><th>Dept &amp; Year</th><th>Block &amp; Room</th><th>Effective %</th><th>Eligibility</th><th>Status</th></tr></thead>
+                <tbody id="wStudentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTICES -->
+        <section class="tab-panel" id="tab-notices">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h4>Publish Hostel Announcement</h4>
+              <form id="wNoticeForm">
+                <div class="form-group">
+                  <label for="wnTitle">Title</label>
+                  <input type="text" id="wnTitle" class="form-control" required minlength="4" />
+                </div>
+                <div class="form-group">
+                  <label for="wnTarget">Target Audience</label>
+                  <select id="wnTarget" class="form-control">
+                    <option value="all">All Students, Parents &amp; Wardens</option>
+                    <option value="student">Students Only</option>
+                    <option value="parent">Parents Only</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wnPriority">Priority</label>
+                  <select id="wnPriority" class="form-control">
+                    <option value="Normal">Normal</option>
+                    <option value="Important">Important</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wnBody">Announcement Body</label>
+                  <textarea id="wnBody" class="form-control" rows="3" required minlength="8"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Publish &amp; Notify</button>
+              </form>
+            </div>
+            <div class="card">
+              <h4>Warden Alerts &amp; Notifications</h4>
+              <div id="wNotifsList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/script.js"></script>
+  <script>
+    (async function () {
+      const P = window.McetPortal;
+      const user = await P.requireRole("warden");
+      if (!user) return;
+      const wr = user.warden;
+      document.getElementById("topWardenPill").textContent = `${wr.full_name} (${wr.warden_code})`;
+      document.getElementById("wHostelInfo").textContent = `${wr.designation} • ${wr.hostel_name || "All Hostels"}`;
+      document.getElementById("wFilterDate").value = new Date().toISOString().slice(0, 10);
+
+      P.initDashboardSidebar((tab) => {
+        document.getElementById("wPageTitle").textContent = {
+          overview: "Warden Dashboard",
+          attendance: "Roll Call & Attendance",
+          verifications: "Face & Manual Verifications",
+          rooms: "Room-Wise Attendance",
+          leaves: "Leave Approvals",
+          complaints: "Complaint Management",
+          mess: "Mess Menu Editor",
+          students: "Student Search & C-Engine Stats",
+          notices: "Announcements & Alerts"
+        }[tab] || "Warden Control Panel";
+      });
+
+      let cachedStudents = [];
+      let cachedBatchMap = {};
+
+      async function loadOverview() {
+        const dt = document.getElementById("wFilterDate").value;
+        const sess = document.getElementById("wFilterSession").value;
+        const qs = new URLSearchParams();
+        if (dt) qs.set("date", dt);
+        if (sess) qs.set("session", sess);
+
+        const data = await P.apiFetch("/api/attendance/warden/overview?" + qs.toString());
+        const k = data.kpis;
+        P.animateCounter(document.getElementById("wkTotal"), k.total_students);
+        P.animateCounter(document.getElementById("wkPresent"), k.present_students);
+        P.animateCounter(document.getElementById("wkAbsent"), k.absent_students);
+        P.animateCounter(document.getElementById("wkLeave"), k.on_leave_students);
+        document.getElementById("wkLateSub").textContent = `${k.late_entries_today} late entries on ${data.date}`;
+        document.getElementById("wReportDateLabel").textContent = data.date;
+
+        P.McetCharts.drawDoughnutChart(document.getElementById("wTodayChart"), [
+          { label: "Present", value: k.present_students, color: "#15803d" },
+          { label: "Absent", value: k.absent_students, color: "#b91c1c" },
+          { label: "On Leave", value: k.on_leave_students, color: "#2563eb" }
+        ]);
+
+        const batch = data.c_batch_analytics;
+        document.getElementById("wCEngineLabel").textContent = `Engine: ${batch.engine} | Hostel Avg: ${batch.hostel_totals.average_effective_percentage}%`;
+        cachedBatchMap = {};
+        (batch.students || []).forEach((s) => { cachedBatchMap[s.student_id] = s.summary; });
+
+        P.McetCharts.drawBarChart(
+          document.getElementById("wBatchChart"),
+          (batch.students || []).map((s) => s.register_number.slice(-6)),
+          (batch.students || []).map((s) => s.summary.effective_percentage),
+          { maxVal: 100, unit: "%" }
+        );
+
+        cachedStudents = data.students || [];
+        document.getElementById("wmStudent").innerHTML = cachedStudents.map((s) =>
+          `<option value="${s.id}">${P.escapeHtml(s.register_number)} - ${P.escapeHtml(s.full_name)} (${P.escapeHtml(s.room_number)})</option>`
+        ).join("");
+        renderStudentsTable();
+
+        document.getElementById("wDayRecordsBody").innerHTML = (data.day_records || []).map((r) => `
+          <tr>
+            <td><strong>${P.escapeHtml(r.register_number)}</strong></td>
+            <td>${P.escapeHtml(r.full_name)}</td>
+            <td>${P.escapeHtml(r.room_number || "-")}</td>
+            <td>${P.escapeHtml(r.session)}</td>
+            <td>${P.statusBadge(r.status)}</td>
+            <td>${P.escapeHtml(r.marked_time || "-")}</td>
+            <td>${P.escapeHtml(r.verification_method)}</td>
+            <td>${r.late_minutes ? r.late_minutes + "m" : "-"}</td>
+            <td>${P.statusBadge(r.verification_status)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="9">No attendance records for selected date/session.</td></tr>`;
+
+        document.getElementById("wPendingReviewBody").innerHTML = (data.pending_reviews || []).map((r) => `
+          <tr>
+            <td>${P.escapeHtml(r.attendance_date)} (${P.escapeHtml(r.session)})</td>
+            <td><strong>${P.escapeHtml(r.register_number)}</strong> - ${P.escapeHtml(r.full_name)}</td>
+            <td>${P.escapeHtml(r.room_number || "-")}</td>
+            <td>${P.escapeHtml(r.verification_method)}</td>
+            <td style="font-size:0.8rem;">${P.escapeHtml(r.remarks || "")}</td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-success btn-sm w-ver-btn" data-id="${r.id}" data-dec="Verified">Verify</button>
+                <button type="button" class="btn btn-danger btn-sm w-ver-btn" data-id="${r.id}" data-dec="Flagged">Flag</button>
+              </div>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="6">No pending manual/geofence verifications.</td></tr>`;
+
+        document.querySelectorAll(".w-ver-btn").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await P.apiFetch(`/api/attendance/warden/verify/${b.dataset.id}`, {
+              method: "POST",
+              body: JSON.stringify({ decision: b.dataset.dec, notes: "Reviewed by Warden" })
+            });
+            P.showToast(`Attendance marked ${b.dataset.dec}.`, "success");
+            loadOverview();
+            loadFaceRecords();
+          });
+        });
+
+        document.getElementById("wRoomWiseBody").innerHTML = (data.room_wise || []).map((rm) => `
+          <tr>
+            <td>${P.escapeHtml(rm.block_name)}</td>
+            <td><strong>${P.escapeHtml(rm.room_number)}</strong></td>
+            <td>${rm.total_students}</td>
+            <td><span class="badge badge-success">${rm.present}</span></td>
+            <td><span class="badge badge-info">${rm.on_leave}</span></td>
+            <td><span class="badge badge-danger">${rm.absent}</span></td>
+            <td>${rm.unmarked}</td>
+          </tr>
+        `).join("");
+      }
+
+      function renderStudentsTable() {
+        const q = (document.getElementById("wStudentSearch").value || "").toLowerCase();
+        const filtered = cachedStudents.filter((s) =>
+          (s.register_number + " " + s.full_name + " " + s.room_number + " " + s.department).toLowerCase().includes(q)
+        );
+        document.getElementById("wStudentsBody").innerHTML = filtered.map((s) => {
+          const sum = cachedBatchMap[s.id] || { effective_percentage: 0, eligibility_status: "No Records" };
+          return `
+            <tr>
+              <td><strong>${P.escapeHtml(s.register_number)}</strong></td>
+              <td>${P.escapeHtml(s.full_name)}</td>
+              <td>${P.escapeHtml(s.department)} (${P.escapeHtml(s.year_of_study)})</td>
+              <td>${P.escapeHtml(s.block_name || "")} / ${P.escapeHtml(s.room_number || "")}</td>
+              <td><strong>${sum.effective_percentage}%</strong></td>
+              <td>${P.statusBadge(sum.eligibility_status)}</td>
+              <td>${P.statusBadge(s.student_status)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("wStudentSearch").addEventListener("input", renderStudentsTable);
+      document.getElementById("wApplyFilterBtn").addEventListener("click", loadOverview);
+
+      document.getElementById("wardenMarkForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/attendance/warden/mark", {
+            method: "POST",
+            body: JSON.stringify({
+              student_id: parseInt(document.getElementById("wmStudent").value, 10),
+              attendance_date: document.getElementById("wFilterDate").value,
+              session: document.getElementById("wmSession").value,
+              status: document.getElementById("wmStatus").value,
+              remarks: document.getElementById("wmRemarks").value.trim() || "Marked by Warden"
+            })
+          });
+          P.showToast(res.message, "success");
+          loadOverview();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      async function loadFaceRecords() {
+        const data = await P.apiFetch("/api/face/records");
+        document.getElementById("wFaceRecordsBody").innerHTML = (data.records || []).map((r) => `
+          <tr>
+            <td style="font-size:0.76rem;">${P.escapeHtml(r.captured_at)}</td>
+            <td><strong>${P.escapeHtml(r.register_number)}</strong> (${P.escapeHtml(r.full_name)})</td>
+            <td>${P.escapeHtml(r.action_type)}</td>
+            <td>${r.confidence_score ? Math.round(r.confidence_score * 100) + "%" : "-"}</td>
+            <td>${r.liveness_passed ? "Passed" : "No"}</td>
+            <td>${P.statusBadge(r.status)}</td>
+            <td style="font-size:0.78rem;">${P.escapeHtml(r.failure_reason || r.review_notes || "-")}</td>
+          </tr>
+        `).join("");
+      }
+
+      async function loadLeaves() {
+        const st = document.getElementById("wLeaveStatusFilter").value;
+        const data = await P.apiFetch("/api/leaves" + (st ? `?status=${encodeURIComponent(st)}` : ""));
+        const leaves = data.leaves || [];
+        if (!st) {
+          document.getElementById("wkPendingLeaves").textContent = leaves.filter((l) => l.status === "Pending").length;
+        }
+        document.getElementById("wLeavesBody").innerHTML = leaves.map((l) => `
+          <tr>
+            <td><strong>${P.escapeHtml(l.leave_code)}</strong></td>
+            <td><strong>${P.escapeHtml(l.register_number)}</strong><br><small>${P.escapeHtml(l.student_name)} (${P.escapeHtml(l.room_number)})</small></td>
+            <td>${P.escapeHtml(l.leave_type)}<br><small>${P.escapeHtml(l.destination)}: ${P.escapeHtml(l.reason)}</small></td>
+            <td style="font-size:0.76rem;">${P.escapeHtml(l.departure_datetime)}<br>to ${P.escapeHtml(l.return_datetime)}</td>
+            <td>${P.statusBadge(l.parent_confirmation)}</td>
+            <td>${P.statusBadge(l.status)}</td>
+            <td>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${l.status === "Pending" ? `
+                  <button type="button" class="btn btn-success btn-sm w-lv-btn" data-id="${l.id}" data-st="Approved">Approve</button>
+                  <button type="button" class="btn btn-danger btn-sm w-lv-btn" data-id="${l.id}" data-st="Rejected">Reject</button>
+                ` : ""}
+                ${l.status === "Approved" ? `
+                  <button type="button" class="btn btn-blue btn-sm w-lv-btn" data-id="${l.id}" data-st="Completed">Mark Returned</button>
+                ` : ""}
+              </div>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7">No leave records.</td></tr>`;
+
+        document.querySelectorAll(".w-lv-btn").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const remarks = prompt(`Enter remarks for ${b.dataset.st}:`, `${b.dataset.st} by Hostel Warden`) || "";
+            try {
+              const res = await P.apiFetch(`/api/leaves/${b.dataset.id}/review`, {
+                method: "POST",
+                body: JSON.stringify({ status: b.dataset.st, remarks })
+              });
+              P.showToast(res.message, "success");
+              loadLeaves();
+              loadOverview();
+            } catch (err) {
+              P.showToast(err.message, "error");
+            }
+          });
+        });
+      }
+      document.getElementById("wLeaveStatusFilter").addEventListener("change", loadLeaves);
+
+      async function loadComplaints() {
+        const data = await P.apiFetch("/api/complaints");
+        const cmps = data.complaints || [];
+        document.getElementById("wkPendingCmp").textContent = cmps.filter((c) => c.status !== "Resolved").length;
+        document.getElementById("wComplaintsBody").innerHTML = cmps.map((c) => `
+          <tr>
+            <td><strong>${P.escapeHtml(c.complaint_code)}</strong></td>
+            <td>${P.escapeHtml(c.register_number)}<br><small>${P.escapeHtml(c.room_number)}</small></td>
+            <td><span class="badge badge-neutral">${P.escapeHtml(c.category)}</span><br><strong>${P.escapeHtml(c.title)}</strong><br><small>${P.escapeHtml(c.description)}</small></td>
+            <td>${P.statusBadge(c.priority)}</td>
+            <td>
+              ${P.statusBadge(c.status)}
+              <div style="margin-top:6px;">
+                <input type="text" class="form-control cmp-staff-in" data-id="${c.id}" value="${P.escapeHtml(c.assigned_staff || "")}" placeholder="Assign staff..." style="padding:4px 8px;font-size:0.78rem;" />
+              </div>
+            </td>
+            <td>
+              <select class="form-control cmp-status-sel" data-id="${c.id}" style="padding:4px 8px;font-size:0.78rem;margin-bottom:6px;">
+                ${["Submitted", "Under Review", "In Progress", "Resolved"].map((st) => `<option ${c.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+              <button type="button" class="btn btn-primary btn-sm w-cmp-save" data-id="${c.id}">Save</button>
+            </td>
+          </tr>
+        `).join("");
+
+        document.querySelectorAll(".w-cmp-save").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const id = b.dataset.id;
+            const st = document.querySelector(`.cmp-status-sel[data-id="${id}"]`).value;
+            const staff = document.querySelector(`.cmp-staff-in[data-id="${id}"]`).value.trim();
+            const res = await P.apiFetch(`/api/complaints/${id}`, {
+              method: "PUT",
+              body: JSON.stringify({ status: st, assigned_staff: staff, resolution_notes: `Updated to ${st}` })
+            });
+            P.showToast(res.message, "success");
+            loadComplaints();
+          });
+        });
+      }
+
+      async function loadMess() {
+        const data = await P.apiFetch("/api/mess/menu");
+        document.getElementById("wMessBody").innerHTML = (data.weekly_menu || []).map((m) => `
+          <tr>
+            <td><strong>${P.escapeHtml(m.day_of_week)}</strong><br><small>${P.escapeHtml(m.meal_type)}</small></td>
+            <td style="font-size:0.82rem;">${P.escapeHtml(m.items)}</td>
+            <td><button type="button" class="btn btn-danger btn-sm w-mess-del" data-id="${m.id}">Delete</button></td>
+          </tr>
+        `).join("");
+        document.querySelectorAll(".w-mess-del").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await P.apiFetch(`/api/mess/menu/${b.dataset.id}`, { method: "DELETE" });
+            P.showToast("Menu entry deleted.", "success");
+            loadMess();
+          });
+        });
+      }
+
+      document.getElementById("wMessForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/mess/menu", {
+            method: "POST",
+            body: JSON.stringify({
+              day_of_week: document.getElementById("wmDay").value,
+              meal_type: document.getElementById("wmMealType").value,
+              meal_time: document.getElementById("wmMealTime").value.trim(),
+              items: document.getElementById("wmItems").value.trim(),
+              is_special: document.getElementById("wmSpecial").checked
+            })
+          });
+          P.showToast(res.message, "success");
+          loadMess();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      async function loadNotices() {
+        const data = await P.apiFetch("/api/notifications");
+        document.getElementById("wNotifsList").innerHTML = (data.notifications || []).map((n) => `
+          <div style="padding:10px;border:1px solid var(--slate-200);border-radius:var(--radius-sm);">
+            <strong>${P.escapeHtml(n.title)}</strong><br>
+            <span style="font-size:0.84rem;color:var(--slate-600);">${P.escapeHtml(n.message)}</span>
+          </div>
+        `).join("") || "<p>No alerts.</p>";
+      }
+
+      document.getElementById("wNoticeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/notifications/announcements", {
+            method: "POST",
+            body: JSON.stringify({
+              title: document.getElementById("wnTitle").value.trim(),
+              target_role: document.getElementById("wnTarget").value,
+              priority: document.getElementById("wnPriority").value,
+              body: document.getElementById("wnBody").value.trim()
+            })
+          });
+          P.showToast(res.message, "success");
+          e.target.reset();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      await Promise.all([loadOverview(), loadFaceRecords(), loadLeaves(), loadComplaints(), loadMess(), loadNotices()]);
+    })();
+  </script>
+</body>
+</html>

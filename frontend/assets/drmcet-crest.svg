@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Dr.MCET Institutional Crest">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B2545"/>
+      <stop offset="100%" stop-color="#1E4B8A"/>
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#F3D06B"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Shield -->
+  <path d="M60 8 L104 22 V58 C104 86 84 104 60 113 C36 104 16 86 16 58 V22 Z"
+        fill="url(#shieldGrad)" stroke="url(#goldAccent)" stroke-width="3.5"/>
+  <!-- Inner Shield Border -->
+  <path d="M60 15 L97 27 V57 C97 80 80 96 60 104 C40 96 23 80 23 57 V27 Z"
+        fill="none" stroke="#93C5FD" stroke-width="1.2" stroke-opacity="0.65"/>
+  <!-- Open Book / Knowledge Icon -->
+  <path d="M34 52 C43 47 52 48 60 54 C68 48 77 47 86 52 V76 C77 72 68 73 60 78 C52 73 43 72 34 76 Z"
+        fill="#FFFFFF" fill-opacity="0.95"/>
+  <line x1="60" y1="54" x2="60" y2="78" stroke="#0B2545" stroke-width="2"/>
+  <!-- Engineering Gear / Sun Motif -->
+  <circle cx="60" cy="36" r="9" fill="none" stroke="url(#goldAccent)" stroke-width="2.5"/>
+  <circle cx="60" cy="36" r="4" fill="#93C5FD"/>
+  <!-- Banner Text -->
+  <rect x="26" y="83" width="68" height="14" rx="4" fill="#0F3460" stroke="#93C5FD" stroke-width="1"/>
+  <text x="60" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.8">Dr. MCET</text>
+</svg>

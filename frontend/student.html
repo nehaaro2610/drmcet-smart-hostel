@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | Dr.MCET Smart Hostel System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="dashboardSidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/drmcet-crest.svg" alt="Dr.MCET" />
+        <div>
+          <h2>Dr.MCET Hostel</h2>
+          <span>Student Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="sidebar-link active" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="sidebar-link" data-tab="attendance">My Attendance</button>
+        <button type="button" class="sidebar-link" data-tab="face">Face Authentication</button>
+        <button type="button" class="sidebar-link" data-tab="mess">Mess Menu</button>
+        <button type="button" class="sidebar-link" data-tab="location">Hostel Location</button>
+        <button type="button" class="sidebar-link" data-tab="leave">Leave Request</button>
+        <button type="button" class="sidebar-link" data-tab="complaints">Complaints</button>
+        <button type="button" class="sidebar-link" data-tab="notifications">Notifications <span class="nav-badge" id="notifBadge" style="display:none;">0</span></button>
+        <button type="button" class="sidebar-link" data-tab="profile">My Profile</button>
+        <button type="button" class="sidebar-link" data-tab="logout">Logout</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Dr.MCET Pollachi &bull; C + OpenCV Powered
+      </div>
+    </aside>
+
+    <div class="main-workspace">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn">Menu</button>
+          <div class="topbar-title">
+            <h1 id="pageTitle">Student Dashboard</h1>
+            <p id="pageSub">Dr. Mahalingam College of Engineering and Technology, Pollachi</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="user-pill">
+            <span id="topUserReg">---</span> &bull; <span id="topUserName">Loading...</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-content">
+        <!-- TAB 1: DASHBOARD -->
+        <section class="tab-panel active" id="tab-dashboard">
+          <div class="card" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div style="display:flex;align-items:center;gap:16px;">
+              <img id="dashAvatar" src="/assets/drmcet-crest.svg" alt="Student Photo" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--navy-900);background:var(--blue-50);" />
+              <div>
+                <h3 style="margin:0;color:var(--navy-900);" id="dashFullName">---</h3>
+                <div style="font-size:0.86rem;color:var(--slate-600);" id="dashMeta">---</div>
+                <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;" id="dashRoomBadges"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="quickFaceBtn">Mark Attendance (Face Auth)</button>
+              <button type="button" class="btn btn-outline" id="quickLeaveBtn">Apply Leave</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Attendance % (C Engine)</div>
+              <div class="kpi-value" id="kpiAttPct">0%</div>
+              <div class="kpi-sub" id="kpiEligibility">Calculating...</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">Today's Status</div>
+              <div class="kpi-value" style="font-size:1.15rem;" id="kpiTodayStatus">---</div>
+              <div class="kpi-sub" id="kpiTodaySessions">Morning &amp; Evening roll call</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-label">Leave Requests</div>
+              <div class="kpi-value" id="kpiLeaveCount">0</div>
+              <div class="kpi-sub" id="kpiLeaveSub">Pending / Approved</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">Complaints</div>
+              <div class="kpi-value" id="kpiCmpCount">0</div>
+              <div class="kpi-sub" id="kpiCmpSub">Active grievances</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px;">
+            <div class="card">
+              <h4>Monthly Attendance Overview</h4>
+              <div class="chart-box"><canvas id="dashMonthlyChart"></canvas></div>
+            </div>
+            <div class="card">
+              <h4>Session Distribution</h4>
+              <div class="chart-box"><canvas id="dashDistChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4>Today's Mess Menu (<span id="dashMessDay">Today</span>)</h4>
+              <div id="dashMessList" style="font-size:0.88rem;color:var(--slate-700);"></div>
+            </div>
+            <div class="card">
+              <h4>Recent Notifications &amp; Status</h4>
+              <div id="dashNotifPreview" style="font-size:0.88rem;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MY ATTENDANCE -->
+        <section class="tab-panel" id="tab-attendance">
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h4 style="margin:0;">Smart Attendance Analytics</h4>
+                <div style="font-size:0.82rem;color:var(--slate-600);">Processed via <code id="cEngineTag">C-Native</code> &bull; Streak: <strong id="attStreak">0</strong> sessions</div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="month" id="attMonthFilter" class="form-control" style="width:auto;" />
+                <input type="date" id="attDateFilter" class="form-control" style="width:auto;" />
+                <button type="button" class="btn btn-outline btn-sm" id="attClearFilter">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card">
+              <h4>Monthly Percentage Chart</h4>
+              <div class="chart-box"><canvas id="attMonthlyCanvas"></canvas></div>
+            </div>
+            <div class="card">
+              <h4>Monthly Breakdown</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Month</th><th>Total</th><th>Present</th><th>Late</th><th>Leave</th><th>Absent</th><th>Eff %</th></tr></thead>
+                  <tbody id="monthlyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Date-Wise Attendance History</h4>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Session</th><th>Status</th><th>Time</th><th>Method</th><th>GPS Dist</th><th>Verification</th><th>Remarks</th></tr>
+                </thead>
+                <tbody id="attHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: FACE AUTHENTICATION -->
+        <section class="tab-panel" id="tab-face">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                <h4 style="margin:0;">OpenCV Face Authentication Camera</h4>
+                <span class="badge badge-info" id="faceEnrollBadge">Checking enrollment...</span>
+              </div>
+
+              <div style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.85rem;">
+                  <input type="checkbox" id="biometricConsentCheckbox" style="margin-top:3px;" />
+                  <span>
+                    <strong>Biometric Consent:</strong> I consent to Dr.MCET extracting a hashed facial feature descriptor for hostel roll-call verification. Raw webcam images are not permanently stored.
+                  </span>
+                </label>
+              </div>
+
+              <div class="camera-stage">
+                <video id="faceVideo" autoplay playsinline muted></video>
+                <div class="camera-reticle"></div>
+              </div>
+              <canvas id="faceCaptureCanvas" style="display:none;"></canvas>
+
+              <div class="form-grid" style="margin-top:14px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="faceSessionSelect">Attendance Session</label>
+                  <select id="faceSessionSelect" class="form-control">
+                    <option value="MORNING">Morning Roll Call</option>
+                    <option value="EVENING">Evening Curfew Roll Call</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>GPS Verification Status</label>
+                  <div class="form-control" style="background:var(--ice-bg);font-size:0.82rem;" id="faceGpsBadge">Optional: Click Attach GPS</div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+                <button type="button" class="btn btn-outline" id="startCameraBtn">Start Camera</button>
+                <button type="button" class="btn btn-outline" id="attachGpsBtn">Attach GPS Location</button>
+                <button type="button" class="btn btn-blue" id="registerFaceBtn">Register / Re-Enroll Face</button>
+                <button type="button" class="btn btn-primary" id="verifyMarkBtn">Verify &amp; Mark Attendance</button>
+              </div>
+
+              <ul class="status-log-list" id="faceStatusMessages">
+                <li>Camera idle. Grant biometric consent and click Start Camera.</li>
+              </ul>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px;">
+              <div class="card">
+                <h4>Manual Verification Fallback</h4>
+                <p style="font-size:0.85rem;margin-bottom:12px;">
+                  If your device camera is unavailable or biometric verification fails, submit a manual verification request for Warden confirmation.
+                </p>
+                <form id="manualFallbackForm">
+                  <div class="form-group">
+                    <label for="fallbackSession">Session</label>
+                    <select id="fallbackSession" class="form-control">
+                      <option value="MORNING">Morning Roll Call</option>
+                      <option value="EVENING">Evening Curfew Roll Call</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="fallbackReason">Reason for Manual Verification</label>
+                    <textarea id="fallbackReason" class="form-control" rows="2" required minlength="6" placeholder="e.g. Laptop webcam hardware malfunction; physically present in A-Block."></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-outline">Request Warden Verification</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <h4>Recent Biometric &amp; Verification Logs</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Time</th><th>Action</th><th>Score</th><th>Liveness</th><th>Status</th></tr></thead>
+                    <tbody id="faceHistoryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: MESS MENU -->
+        <section class="tab-panel" id="tab-mess">
+          <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h4 style="margin:0;">Weekly Pure Vegetarian Hostel Mess Menu</h4>
+              <p style="font-size:0.84rem;" id="messUpcomingNote">Upcoming meal info loading...</p>
+            </div>
+            <span class="badge badge-info">Dividing Billing System</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Evening Snacks</th><th>Dinner</th></tr></thead>
+              <tbody id="studentMessTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: HOSTEL LOCATION -->
+        <section class="tab-panel" id="tab-location">
+          <div class="grid-2">
+            <div class="map-container" id="studentHostelMap"></div>
+            <div class="card">
+              <h4>Dr.MCET Hostel GPS &amp; Geofence</h4>
+              <p style="margin-bottom:12px;">
+                Verified campus coordinates: <strong>10.6547&deg; N, 77.0458&deg; E</strong> (Udumalai Road, Mackkinaickenpatti, Pollachi - 642003).
+              </p>
+              <div style="background:var(--blue-50);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--blue-100);margin-bottom:14px;">
+                <div><strong>Geofence Radius:</strong> 450 meters</div>
+                <div><strong>Your Current Location:</strong> <span id="stuGpsCoords">Not shared yet</span></div>
+                <div><strong>Distance to Hostel:</strong> <span id="stuGpsDist">---</span></div>
+                <div><strong>Attendance Eligibility:</strong> <span id="stuGpsElig">Click button below to test</span></div>
+              </div>
+              <p style="font-size:0.82rem;color:var(--slate-600);margin-bottom:14px;">
+                Note: GPS proximity alone never marks attendance. It serves as an auxiliary check alongside OpenCV Face Authentication or Warden verification.
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="btn btn-primary" id="stuShareGpsBtn">Share My Current Location</button>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=10.6547,77.0458" target="_blank" rel="noopener" class="btn btn-outline">Google Maps Directions</a>
+                <a href="https://www.openstreetmap.org/?mlat=10.6547&mlon=77.0458#map=17/10.6547/77.0458" target="_blank" rel="noopener" class="btn btn-outline">OpenStreetMap</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: LEAVE REQUEST -->
+        <section class="tab-panel" id="tab-leave">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h4>Apply for Hostel Leave / Outpass</h4>
+              <form id="leaveApplyForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Student Name &amp; Reg No</label>
+                    <input type="text" id="lvStudentInfo" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Department &amp; Room</label>
+                    <input type="text" id="lvRoomInfo" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label for="lvType">Leave Type</label>
+                    <select id="lvType" name="leave_type" class="form-control" required>
+                      <option value="Weekend Home Visit">Weekend Home Visit</option>
+                      <option value="Medical / Home Rest">Medical / Home Rest</option>
+                      <option value="Academic Workshop">Academic Workshop / Symposium</option>
+                      <option value="Personal Outing">Personal Outing</option>
+                      <option value="Emergency Leave">Emergency Leave</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="lvParentContact">Parent Contact Number</label>
+                    <input type="text" id="lvParentContact" name="parent_contact" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="lvDeparture">Departure Date &amp; Time</label>
+                    <input type="datetime-local" id="lvDeparture" name="departure_datetime" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="lvReturn">Expected Return Date &amp; Time</label>
+                    <input type="datetime-local" id="lvReturn" name="return_datetime" class="form-control" required />
+                  </div>
+                  <div class="form-group full">
+                    <label for="lvDestination">Destination Address / Town</label>
+                    <input type="text" id="lvDestination" name="destination" class="form-control" required placeholder="e.g. Tiruppur / Coimbatore" />
+                  </div>
+                  <div class="form-group full">
+                    <label for="lvReason">Reason for Leave</label>
+                    <textarea id="lvReason" name="reason" class="form-control" rows="2" required minlength="8" placeholder="Explain purpose of leave clearly..."></textarea>
+                  </div>
+                  <div class="form-group full">
+                    <label for="lvDoc">Supporting Document (Optional: PNG/JPG/PDF, max 5MB)</label>
+                    <input type="file" id="lvDoc" name="document" class="form-control" accept=".png,.jpg,.jpeg,.pdf" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Leave Application</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h4>My Leave Applications</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>ID</th><th>Type &amp; Dest</th><th>Dates</th><th>Parent</th><th>Status</th><th>Remarks</th></tr></thead>
+                  <tbody id="studentLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: COMPLAINTS -->
+        <section class="tab-panel" id="tab-complaints">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h4>Submit Hostel Grievance / Complaint</h4>
+              <form id="complaintSubmitForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="cmpCategory">Category</label>
+                    <select id="cmpCategory" name="category" class="form-control" required>
+                      <option value="Food quality">Food quality</option>
+                      <option value="Water supply">Water supply</option>
+                      <option value="Electricity">Electricity</option>
+                      <option value="Room maintenance">Room maintenance</option>
+                      <option value="Cleaning">Cleaning</option>
+                      <option value="Internet/Wi-Fi">Internet/Wi-Fi</option>
+                      <option value="Security">Security</option>
+                      <option value="Other issues">Other issues</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="cmpPriority">Priority</label>
+                    <select id="cmpPriority" name="priority" class="form-control">
+                      <option value="Low">Low</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="High">High</option>
+                      <option value="Urgent">Urgent</option>
+                    </select>
+                  </div>
+                  <div class="form-group full">
+                    <label for="cmpTitle">Subject / Issue Title</label>
+                    <input type="text" id="cmpTitle" name="title" class="form-control" required minlength="4" placeholder="Short summary of the issue" />
+                  </div>
+                  <div class="form-group full">
+                    <label for="cmpDesc">Detailed Description</label>
+                    <textarea id="cmpDesc" name="description" class="form-control" rows="3" required minlength="10" placeholder="Include exact block, room, or area details..."></textarea>
+                  </div>
+                  <div class="form-group full">
+                    <label for="cmpPhoto">Upload Photograph (Optional: PNG/JPG, max 5MB)</label>
+                    <input type="file" id="cmpPhoto" name="photo" class="form-control" accept=".png,.jpg,.jpeg" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Complaint</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h4>My Complaints &amp; Resolution Progress</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>ID</th><th>Category &amp; Issue</th><th>Date</th><th>Assigned Staff</th><th>Status</th></tr></thead>
+                  <tbody id="studentComplaintsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: NOTIFICATIONS -->
+        <section class="tab-panel" id="tab-notifications">
+          <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h4 style="margin:0;">Hostel Notifications &amp; Announcements</h4>
+              <div style="font-size:0.8rem;color:var(--slate-600);">In-app real-time alerts (Email/SMS gateway hooks enabled)</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="markAllNotifBtn">Mark All Read</button>
+          </div>
+          <div id="studentNotifsList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;"></div>
+          <div class="card">
+            <h4>Institutional Hostel Announcements</h4>
+            <div id="studentAnnouncementsList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 9: MY PROFILE -->
+        <section class="tab-panel" id="tab-profile">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h4>Student Profile &amp; Photograph</h4>
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+                <img id="profilePhotoPreview" src="/assets/drmcet-crest.svg" alt="Profile" style="width:82px;height:82px;border-radius:50%;object-fit:cover;border:2px solid var(--navy-900);" />
+                <form id="photoUploadForm" style="display:flex;flex-direction:column;gap:8px;">
+                  <input type="file" id="profilePhotoInput" accept=".png,.jpg,.jpeg" class="form-control" />
+                  <button type="submit" class="btn btn-outline btn-sm">Update Photograph</button>
+                </form>
+              </div>
+              <form id="profileUpdateForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Register Number</label>
+                    <input type="text" id="profReg" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profName" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Department &amp; Year</label>
+                    <input type="text" id="profDept" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Hostel Block &amp; Room</label>
+                    <input type="text" id="profRoom" class="form-control" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label for="profPhone">Student Phone</label>
+                    <input type="text" id="profPhone" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label for="profEmail">Email</label>
+                    <input type="email" id="profEmail" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label for="profGuardianPhone">Guardian Contact</label>
+                    <input type="text" id="profGuardianPhone" class="form-control" />
+                  </div>
+                  <div class="form-group full">
+                    <label for="profAddress">Permanent Address</label>
+                    <textarea id="profAddress" class="form-control" rows="2"></textarea>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Contact Details</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h4>Change Account Password</h4>
+              <form id="changePasswordForm">
+                <div class="form-group">
+                  <label for="curPw">Current Password</label>
+                  <input type="password" id="curPw" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="newPw">New Password (min 8 chars)</label>
+                  <input type="password" id="newPw" class="form-control" required minlength="8" />
+                </div>
+                <button type="submit" class="btn btn-blue">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/script.js"></script>
+  <script>
+    (async function () {
+      const P = window.McetPortal;
+      const user = await P.requireRole("student");
+      if (!user) return;
+      const student = user.student;
+
+      let mediaStream = null;
+      let attachedGps = null;
+
+      function switchToTab(tabName) {
+        const btn = document.querySelector(`.sidebar-link[data-tab="${tabName}"]`);
+        if (btn) btn.click();
+      }
+
+      P.initDashboardSidebar((tab) => {
+        document.getElementById("pageTitle").textContent = {
+          dashboard: "Student Dashboard",
+          attendance: "My Attendance & Analytics",
+          face: "Face Authentication",
+          mess: "Weekly Mess Menu",
+          location: "Hostel GPS Location",
+          leave: "Leave Request Management",
+          complaints: "Complaint & Grievance Portal",
+          notifications: "Notifications & Notices",
+          profile: "My Student Profile"
+        }[tab] || "Student Portal";
+
+        if (tab === "location") {
+          setTimeout(() => P.renderHostelMap("studentHostelMap", attachedGps), 80);
+        }
+      });
+
+      document.getElementById("quickFaceBtn").addEventListener("click", () => switchToTab("face"));
+      document.getElementById("quickLeaveBtn").addEventListener("click", () => switchToTab("leave"));
+
+      // Populate header & profile
+      document.getElementById("topUserReg").textContent = student.register_number;
+      document.getElementById("topUserName").textContent = student.full_name;
+      document.getElementById("dashFullName").textContent = student.full_name;
+      document.getElementById("dashMeta").textContent = `${student.register_number} • ${student.department} (${student.year_of_study})`;
+      document.getElementById("dashRoomBadges").innerHTML = `
+        <span class="badge badge-info">${P.escapeHtml(student.hostel_name || "Dr.MCET Hostel")}</span>
+        <span class="badge badge-neutral">Block: ${P.escapeHtml(student.block_name || "-")}</span>
+        <span class="badge badge-neutral">Room: ${P.escapeHtml(student.room_number || "-")}</span>
+        ${P.statusBadge(student.status)}
+      `;
+      if (student.photo_path) {
+        document.getElementById("dashAvatar").src = student.photo_path;
+        document.getElementById("profilePhotoPreview").src = student.photo_path;
+      }
+
+      // Fill Leave readonly & Profile fields
+      document.getElementById("lvStudentInfo").value = `${student.full_name} (${student.register_number})`;
+      document.getElementById("lvRoomInfo").value = `${student.department} | ${student.room_number || "N/A"}`;
+      document.getElementById("lvParentContact").value = student.guardian_phone || "";
+
+      document.getElementById("profReg").value = student.register_number;
+      document.getElementById("profName").value = student.full_name;
+      document.getElementById("profDept").value = `${student.department} (${student.year_of_study})`;
+      document.getElementById("profRoom").value = `${student.block_name || ""} - ${student.room_number || ""}`;
+      document.getElementById("profPhone").value = student.phone || "";
+      document.getElementById("profEmail").value = student.email || "";
+      document.getElementById("profGuardianPhone").value = student.guardian_phone || "";
+      document.getElementById("profAddress").value = student.address || "";
+
+      async function loadAttendance() {
+        const m = document.getElementById("attMonthFilter").value;
+        const d = document.getElementById("attDateFilter").value;
+        const qs = new URLSearchParams();
+        if (m) qs.set("month", m);
+        if (d) qs.set("date", d);
+        const data = await P.apiFetch("/api/attendance/my?" + qs.toString());
+        const an = data.analytics;
+
+        P.animateCounter(document.getElementById("kpiAttPct"), an.effective_percentage, "%");
+        document.getElementById("kpiEligibility").textContent = an.eligibility_status;
+        document.getElementById("cEngineTag").textContent = an.engine;
+        document.getElementById("attStreak").textContent = `${an.current_streak} (Best: ${an.best_streak})`;
+
+        if (data.today_records.length) {
+          document.getElementById("kpiTodayStatus").innerHTML = data.today_records
+            .map((r) => `${P.escapeHtml(r.session)}: ${P.statusBadge(r.status)}`)
+            .join(" ");
+        } else {
+          document.getElementById("kpiTodayStatus").innerHTML = `<span class="badge badge-warning">Pending Today</span>`;
+        }
+
+        const months = an.monthly_stats || [];
+        const labels = months.map((x) => x.month);
+        const vals = months.map((x) => x.effective_percentage);
+        P.McetCharts.drawBarChart(document.getElementById("dashMonthlyChart"), labels, vals, { maxVal: 100, unit: "%" });
+        P.McetCharts.drawBarChart(document.getElementById("attMonthlyCanvas"), labels, vals, { maxVal: 100, unit: "%" });
+        P.McetCharts.drawDoughnutChart(document.getElementById("dashDistChart"), [
+          { label: "Present", value: an.present_count, color: "#15803d" },
+          { label: "Late", value: an.late_count, color: "#d97706" },
+          { label: "On Leave", value: an.leave_count, color: "#2563eb" },
+          { label: "Absent", value: an.absent_count, color: "#b91c1c" }
+        ]);
+
+        document.getElementById("monthlyTableBody").innerHTML = months.length
+          ? months.map((x) => `
+              <tr>
+                <td><strong>${P.escapeHtml(x.month)}</strong></td>
+                <td>${x.total}</td><td>${x.present}</td><td>${x.late}</td><td>${x.on_leave}</td><td>${x.absent}</td>
+                <td><strong>${x.effective_percentage}%</strong></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="7">No monthly records.</td></tr>`;
+
+        document.getElementById("attHistoryBody").innerHTML = data.records.length
+          ? data.records.map((r) => `
+              <tr>
+                <td>${P.escapeHtml(r.attendance_date)}</td>
+                <td><strong>${P.escapeHtml(r.session)}</strong></td>
+                <td>${P.statusBadge(r.status)}</td>
+                <td>${P.escapeHtml(r.marked_time || "-")}</td>
+                <td>${P.escapeHtml(r.verification_method)}</td>
+                <td>${r.distance_meters != null ? r.distance_meters + " m" : "-"}</td>
+                <td>${P.statusBadge(r.verification_status)}</td>
+                <td style="font-size:0.8rem;">${P.escapeHtml(r.remarks || "")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="8">No attendance records match this filter.</td></tr>`;
+      }
+
+      document.getElementById("attMonthFilter").addEventListener("change", loadAttendance);
+      document.getElementById("attDateFilter").addEventListener("change", loadAttendance);
+      document.getElementById("attClearFilter").addEventListener("click", () => {
+        document.getElementById("attMonthFilter").value = "";
+        document.getElementById("attDateFilter").value = "";
+        loadAttendance();
+      });
+
+      async function loadMess() {
+        const data = await P.apiFetch("/api/mess/menu");
+        document.getElementById("dashMessDay").textContent = data.today;
+        document.getElementById("dashMessList").innerHTML = data.todays_meals.map((m) => `
+          <div style="padding:7px 0;border-bottom:1px solid var(--slate-200);">
+            <strong>${P.escapeHtml(m.meal_type)}</strong> <span style="font-size:0.76rem;color:var(--slate-500);">(${P.escapeHtml(m.meal_time)})</span><br />
+            <span>${P.escapeHtml(m.items)}</span>
+          </div>
+        `).join("");
+
+        if (data.upcoming_meal) {
+          document.getElementById("messUpcomingNote").textContent = `Upcoming Meal: ${data.upcoming_meal.meal_type} (${data.upcoming_meal.meal_time}) — ${data.upcoming_meal.items}`;
+        }
+
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        const byDay = {};
+        data.weekly_menu.forEach((r) => {
+          byDay[r.day_of_week] = byDay[r.day_of_week] || {};
+          byDay[r.day_of_week][r.meal_type] = r;
+        });
+        document.getElementById("studentMessTableBody").innerHTML = days.map((d) => {
+          const row = byDay[d] || {};
+          const cell = (mt) => row[mt] ? `${P.escapeHtml(row[mt].items)} ${row[mt].is_special ? '<span class="badge badge-warning">Special</span>' : ""}` : "-";
+          return `
+            <tr ${d === data.today ? 'style="background:var(--blue-50);"' : ""}>
+              <td><strong>${d}</strong>${d === data.today ? '<br><span class="badge badge-info">Today</span>' : ""}</td>
+              <td>${cell("Breakfast")}</td>
+              <td>${cell("Lunch")}</td>
+              <td>${cell("Evening Snacks")}</td>
+              <td>${cell("Dinner")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      async function loadLeaves() {
+        const data = await P.apiFetch("/api/leaves");
+        const leaves = data.leaves || [];
+        document.getElementById("kpiLeaveCount").textContent = leaves.length;
+        const pending = leaves.filter((l) => l.status === "Pending").length;
+        document.getElementById("kpiLeaveSub").textContent = `${pending} pending approval`;
+        document.getElementById("studentLeavesBody").innerHTML = leaves.length
+          ? leaves.map((l) => `
+              <tr>
+                <td><strong>${P.escapeHtml(l.leave_code)}</strong></td>
+                <td>${P.escapeHtml(l.leave_type)}<br><small>${P.escapeHtml(l.destination)}</small></td>
+                <td style="font-size:0.78rem;">${P.escapeHtml(l.departure_datetime)}<br>to ${P.escapeHtml(l.return_datetime)}</td>
+                <td>${P.statusBadge(l.parent_confirmation)}</td>
+                <td>${P.statusBadge(l.status)}</td>
+                <td style="font-size:0.78rem;">${P.escapeHtml(l.warden_remarks || l.parent_remarks || "-")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="6">No leave requests submitted yet.</td></tr>`;
+      }
+
+      async function loadComplaints() {
+        const data = await P.apiFetch("/api/complaints");
+        const cmps = data.complaints || [];
+        document.getElementById("kpiCmpCount").textContent = cmps.length;
+        const active = cmps.filter((c) => c.status !== "Resolved").length;
+        document.getElementById("kpiCmpSub").textContent = `${active} open issues`;
+        document.getElementById("studentComplaintsBody").innerHTML = cmps.length
+          ? cmps.map((c) => `
+              <tr>
+                <td><strong>${P.escapeHtml(c.complaint_code)}</strong></td>
+                <td><span class="badge badge-neutral">${P.escapeHtml(c.category)}</span><br><strong>${P.escapeHtml(c.title)}</strong></td>
+                <td style="font-size:0.78rem;">${P.escapeHtml(c.created_at)}</td>
+                <td style="font-size:0.8rem;">${P.escapeHtml(c.assigned_staff || "Pending assignment")}</td>
+                <td>${P.statusBadge(c.status)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5">No complaints raised.</td></tr>`;
+      }
+
+      async function loadNotifications() {
+        const data = await P.apiFetch("/api/notifications");
+        const badge = document.getElementById("notifBadge");
+        if (data.unread_count > 0) {
+          badge.style.display = "inline-block";
+          badge.textContent = data.unread_count;
+        } else {
+          badge.style.display = "none";
+        }
+
+        const items = data.notifications || [];
+        document.getElementById("dashNotifPreview").innerHTML = items.slice(0, 4).map((n) => `
+          <div style="padding:8px 0;border-bottom:1px solid var(--slate-200);">
+            <strong>${P.escapeHtml(n.title)}</strong> ${n.is_read ? "" : '<span class="badge badge-info">New</span>'}<br />
+            <span style="color:var(--slate-600);">${P.escapeHtml(n.message)}</span>
+          </div>
+        `).join("") || "<p>No recent notifications.</p>";
+
+        document.getElementById("studentNotifsList").innerHTML = items.map((n) => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;${n.is_read ? "" : "border-left:4px solid var(--blue-600);"}">
+            <div>
+              <strong>${P.escapeHtml(n.title)}</strong> <span class="badge badge-neutral">${P.escapeHtml(n.category)}</span>
+              <p style="margin:4px 0;">${P.escapeHtml(n.message)}</p>
+              <small style="color:var(--slate-500);">${P.escapeHtml(n.created_at)}</small>
+            </div>
+            ${n.is_read ? "" : `<button type="button" class="btn btn-outline btn-sm mark-read-btn" data-id="${n.id}">Mark Read</button>`}
+          </div>
+        `).join("") || `<div class="card"><p>No notifications.</p></div>`;
+
+        document.querySelectorAll(".mark-read-btn").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await P.apiFetch(`/api/notifications/${b.dataset.id}/read`, { method: "POST" });
+            loadNotifications();
+          });
+        });
+
+        document.getElementById("studentAnnouncementsList").innerHTML = (data.announcements || []).map((a) => `
+          <div style="padding:10px;background:var(--blue-50);border-radius:var(--radius-sm);border:1px solid var(--blue-100);">
+            <strong>${P.escapeHtml(a.title)}</strong> ${P.statusBadge(a.priority)}
+            <p style="margin:4px 0;font-size:0.86rem;">${P.escapeHtml(a.body)}</p>
+          </div>
+        `).join("") || "<p>No announcements.</p>";
+      }
+
+      document.getElementById("markAllNotifBtn").addEventListener("click", async () => {
+        await P.apiFetch("/api/notifications/read-all", { method: "POST" });
+        loadNotifications();
+        P.showToast("All notifications marked as read.", "success");
+      });
+
+      // ---------------- FACE AUTHENTICATION WORKFLOW ----------------
+      function setFaceLog(lines, finalState = "") {
+        const ul = document.getElementById("faceStatusMessages");
+        ul.innerHTML = lines.map((txt, idx) => {
+          let cls = "";
+          if (idx === lines.length - 1 && finalState) cls = finalState;
+          else if (txt.includes("successful")) cls = "ok";
+          else if (txt.includes("failed")) cls = "fail";
+          return `<li class="${cls}">${P.escapeHtml(txt)}</li>`;
+        }).join("");
+      }
+
+      async function loadFaceStatus() {
+        const st = await P.apiFetch("/api/face/status");
+        document.getElementById("biometricConsentCheckbox").checked = !!st.biometric_consent;
+        const badge = document.getElementById("faceEnrollBadge");
+        if (!st.biometric_consent) {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Consent Required";
+        } else if (!st.is_enrolled) {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Not Enrolled";
+        } else if (st.is_demo_baseline) {
+          badge.className = "badge badge-info";
+          badge.textContent = "Demo Baseline (Re-Enroll Camera)";
+        } else {
+          badge.className = "badge badge-success";
+          badge.textContent = "Enrolled (Live OpenCV)";
+        }
+
+        document.getElementById("faceHistoryBody").innerHTML = (st.recent_records || []).map((r) => `
+          <tr>
+            <td style="font-size:0.76rem;">${P.escapeHtml(r.captured_at)}</td>
+            <td>${P.escapeHtml(r.action_type)}</td>
+            <td>${r.confidence_score ? Math.round(r.confidence_score * 100) + "%" : "-"}</td>
+            <td>${r.liveness_passed ? "Passed" : "No"}</td>
+            <td>${P.statusBadge(r.status)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5">No face auth records yet.</td></tr>`;
+      }
+
+      document.getElementById("biometricConsentCheckbox").addEventListener("change", async (e) => {
+        try {
+          const res = await P.apiFetch("/api/face/consent", {
+            method: "POST",
+            body: JSON.stringify({ consent: e.target.checked })
+          });
+          P.showToast(res.message, "success");
+          loadFaceStatus();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("startCameraBtn").addEventListener("click", async () => {
+        const video = document.getElementById("faceVideo");
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 } });
+          video.srcObject = mediaStream;
+          setFaceLog(["Camera active. Position your face inside the oval frame."]);
+        } catch (err) {
+          setFaceLog([`Camera access unavailable (${err.message}). Use Manual Verification Fallback on the right.`], "fail");
+          P.showToast("Could not access webcam.", "error");
+        }
+      });
+
+      async function captureThreeFrames() {
+        const video = document.getElementById("faceVideo");
+        if (!mediaStream || !video.videoWidth) {
+          throw new Error("Start your camera first before capturing.");
+        }
+        const canvas = document.getElementById("faceCaptureCanvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        const frames = [];
+        for (let i = 0; i < 3; i++) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          frames.push(canvas.toDataURL("image/jpeg", 0.85));
+          if (i < 2) await new Promise((r) => setTimeout(r, 380));
+        }
+        return frames;
+      }
+
+      document.getElementById("attachGpsBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          P.showToast("Geolocation unsupported.", "error");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            attachedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            const dist = P.haversineMeters(attachedGps.lat, attachedGps.lng, P.DRMCET_COORDS.lat, P.DRMCET_COORDS.lng);
+            document.getElementById("faceGpsBadge").textContent = `GPS Attached (${dist} m from hostel)`;
+            P.showToast(`GPS attached (${dist} m).`, "success");
+          },
+          (err) => P.showToast("GPS error: " + err.message, "error"),
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      document.getElementById("registerFaceBtn").addEventListener("click", async () => {
+        if (!document.getElementById("biometricConsentCheckbox").checked) {
+          P.showToast("Please grant biometric consent first.", "error");
+          return;
+        }
+        try {
+          setFaceLog(["Capturing multi-frame live sample...", "Face detected."]);
+          const frames = await captureThreeFrames();
+          const res = await P.apiFetch("/api/face/register", {
+            method: "POST",
+            body: JSON.stringify({ consent_confirmed: true, frames })
+          });
+          setFaceLog(res.stage_messages || ["Face detected.", "Biometric template registered securely."], "ok");
+          P.showToast(res.message, "success");
+          loadFaceStatus();
+        } catch (err) {
+          const msgs = (err.payload && err.payload.stage_messages) || [err.message, "Authentication failed."];
+          setFaceLog(msgs, "fail");
+          P.showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("verifyMarkBtn").addEventListener("click", async () => {
+        try {
+          setFaceLog(["Face detected.", "Verifying identity."]);
+          const frames = await captureThreeFrames();
+          const res = await P.apiFetch("/api/face/verify-and-mark", {
+            method: "POST",
+            body: JSON.stringify({
+              frames,
+              session: document.getElementById("faceSessionSelect").value,
+              latitude: attachedGps ? attachedGps.lat : null,
+              longitude: attachedGps ? attachedGps.lng : null
+            })
+          });
+          setFaceLog(res.stage_messages || [
+            "Face detected.",
+            "Verifying identity.",
+            "Authentication successful.",
+            "Attendance marked successfully."
+          ], "ok");
+          P.showToast(res.message, "success");
+          loadAttendance();
+          loadFaceStatus();
+          loadNotifications();
+        } catch (err) {
+          const msgs = (err.payload && err.payload.stage_messages) || ["Face detected.", "Verifying identity.", "Authentication failed."];
+          setFaceLog(msgs, "fail");
+          P.showToast(err.message, "error");
+          loadFaceStatus();
+        }
+      });
+
+      document.getElementById("manualFallbackForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/face/manual-fallback", {
+            method: "POST",
+            body: JSON.stringify({
+              session: document.getElementById("fallbackSession").value,
+              reason: document.getElementById("fallbackReason").value.trim(),
+              latitude: attachedGps ? attachedGps.lat : null,
+              longitude: attachedGps ? attachedGps.lng : null
+            })
+          });
+          P.showToast(res.message, "success");
+          document.getElementById("fallbackReason").value = "";
+          loadAttendance();
+          loadFaceStatus();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      // Hostel Location tab GPS share
+      document.getElementById("stuShareGpsBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            attachedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById("stuGpsCoords").textContent = `${attachedGps.lat.toFixed(5)}, ${attachedGps.lng.toFixed(5)}`;
+            const chk = await P.apiFetch("/api/attendance/geofence-check", {
+              method: "POST",
+              body: JSON.stringify({ latitude: attachedGps.lat, longitude: attachedGps.lng })
+            });
+            document.getElementById("stuGpsDist").textContent = `${chk.distance_meters} meters`;
+            document.getElementById("stuGpsElig").innerHTML = chk.geofence_eligible
+              ? '<span class="badge badge-success">Eligible (Inside 450m Geofence)</span>'
+              : '<span class="badge badge-danger">Outside 450m Geofence (Requires Warden Review)</span>';
+            P.renderHostelMap("studentHostelMap", attachedGps);
+          },
+          (err) => P.showToast("GPS error: " + err.message, "error"),
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      // Leave Application Form
+      document.getElementById("leaveApplyForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          const res = await P.apiFetch("/api/leaves", { method: "POST", body: fd });
+          P.showToast(res.message, "success");
+          e.target.reset();
+          document.getElementById("lvStudentInfo").value = `${student.full_name} (${student.register_number})`;
+          document.getElementById("lvRoomInfo").value = `${student.department} | ${student.room_number || "N/A"}`;
+          document.getElementById("lvParentContact").value = student.guardian_phone || "";
+          loadLeaves();
+          loadNotifications();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      // Complaint Form
+      document.getElementById("complaintSubmitForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          const res = await P.apiFetch("/api/complaints", { method: "POST", body: fd });
+          P.showToast(res.message, "success");
+          e.target.reset();
+          loadComplaints();
+          loadNotifications();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      // Profile Photo & Contact Update
+      document.getElementById("photoUploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = document.getElementById("profilePhotoInput").files[0];
+        if (!file) return P.showToast("Select a PNG/JPG photo first.", "error");
+        const fd = new FormData();
+        fd.append("photo", file);
+        try {
+          const res = await P.apiFetch("/api/student/photo", { method: "POST", body: fd });
+          document.getElementById("profilePhotoPreview").src = res.photo_path;
+          document.getElementById("dashAvatar").src = res.photo_path;
+          P.showToast(res.message, "success");
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("profileUpdateForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/student/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+              phone: document.getElementById("profPhone").value.trim(),
+              email: document.getElementById("profEmail").value.trim(),
+              guardian_phone: document.getElementById("profGuardianPhone").value.trim(),
+              address: document.getElementById("profAddress").value.trim()
+            })
+          });
+          P.showToast(res.message, "success");
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await P.apiFetch("/api/auth/change-password", {
+            method: "POST",
+            body: JSON.stringify({
+              current_password: document.getElementById("curPw").value,
+              new_password: document.getElementById("newPw").value
+            })
+          });
+          P.showToast(res.message, "success");
+          e.target.reset();
+        } catch (err) {
+          P.showToast(err.message, "error");
+        }
+      });
+
+      await Promise.all([loadAttendance(), loadMess(), loadLeaves(), loadComplaints(), loadNotifications(), loadFaceStatus()]);
+      if (window.location.hash === "#face") switchToTab("face");
+    })();
+  </script>
+</body>
+</html>

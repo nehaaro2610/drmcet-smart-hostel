@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Role-Based Login Portal | Dr.MCET Smart Hostel System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .login-layout {
+      min-height: calc(100vh - 140px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px;
+    }
+    .login-shell {
+      max-width: 980px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .role-tab-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--ice-bg);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-tab-btn.active {
+      background: var(--navy-900);
+      color: var(--white);
+      border-color: var(--navy-900);
+    }
+    .demo-cred-item {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    @media (max-width: 860px) {
+      .login-shell { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand-lockup">
+        <img src="/assets/drmcet-crest.svg" alt="Dr.MCET Crest" class="brand-crest" />
+        <div class="brand-titles">
+          <h1>Dr.MCET Smart Hostel Portal</h1>
+          <p>Role-Based Authentication Gateway &bull; Pollachi</p>
+        </div>
+      </a>
+      <a href="/" class="btn btn-outline">Back to Home</a>
+    </div>
+  </header>
+
+  <main class="login-layout">
+    <div class="login-shell">
+      <!-- Login Form Card -->
+      <div class="card" style="padding:28px;">
+        <div class="section-eyebrow" id="portalEyebrow">Student Portal</div>
+        <h2 style="margin:0 0 6px;color:var(--navy-900);" id="portalHeading">Student Hostel Login</h2>
+        <p style="margin:0 0 18px;font-size:0.88rem;color:var(--slate-600);" id="portalDesc">
+          Sign in with your Dr.MCET Register Number to access attendance, Face Auth, mess menu, and leave requests.
+        </p>
+
+        <div class="role-tabs" role="tablist">
+          <button type="button" class="role-tab-btn active" data-role="student">Student</button>
+          <button type="button" class="role-tab-btn" data-role="parent">Parent</button>
+          <button type="button" class="role-tab-btn" data-role="warden">Warden</button>
+          <button type="button" class="role-tab-btn" data-role="admin">Admin</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="identifierInput" id="identifierLabel">Student ID / Register Number</label>
+            <input type="text" id="identifierInput" class="form-control" placeholder="e.g. 727623BCS001" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" class="form-control" placeholder="Enter your password" required autocomplete="current-password" />
+          </div>
+
+          <div id="studentFaceNote" style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:14px;font-size:0.82rem;color:var(--navy-900);">
+            <strong>Face Authentication Option:</strong> Sign in first to open your Student Face Authentication camera module (consent-verified OpenCV liveness check).
+            <label style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;">
+              <input type="checkbox" id="goToFaceAuthCheck" />
+              <span>Redirect directly to Face Authentication tab after login</span>
+            </label>
+          </div>
+
+          <div id="loginErrorBox" style="display:none;background:var(--danger-bg);color:var(--danger);padding:10px 12px;border-radius:var(--radius-sm);font-size:0.86rem;font-weight:600;margin-bottom:12px;"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="min-width:160px;">Sign In</button>
+            <button type="button" class="btn btn-outline btn-sm" id="forgotPasswordBtn">Forgot Password?</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Demo Credentials Helper Card (Clearly Marked Local Demo Only) -->
+      <div class="card" style="padding:24px;">
+        <span class="badge badge-warning" style="margin-bottom:10px;">Local Development Demo Accounts</span>
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--navy-900);">Quick Role-Based Testing</h3>
+        <p style="font-size:0.84rem;color:var(--slate-600);margin-bottom:14px;">
+          These demo accounts are seeded locally for academic demonstration. Click <strong>Fill</strong> to populate the selected login portal.
+        </p>
+
+        <div class="demo-cred-item">
+          <div style="font-size:0.82rem;">
+            <strong>Student (Arjun Kumar M)</strong><br />
+            <code>727623BCS001</code> / <code>Student@MCET2026</code>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm fill-demo" data-role="student" data-id="727623BCS001" data-pw="Student@MCET2026">Fill</button>
+        </div>
+
+        <div class="demo-cred-item">
+          <div style="font-size:0.82rem;">
+            <strong>Parent (Muruganandham P)</strong><br />
+            <code>9842211001</code> / <code>Parent@MCET2026</code>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm fill-demo" data-role="parent" data-id="9842211001" data-pw="Parent@MCET2026">Fill</button>
+        </div>
+
+        <div class="demo-cred-item">
+          <div style="font-size:0.82rem;">
+            <strong>Warden (Dr. S. Karthikeyan)</strong><br />
+            <code>WRD001</code> / <code>Warden@MCET2026</code>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm fill-demo" data-role="warden" data-id="WRD001" data-pw="Warden@MCET2026">Fill</button>
+        </div>
+
+        <div class="demo-cred-item" style="margin-bottom:0;">
+          <div style="font-size:0.82rem;">
+            <strong>Admin (Dr. V. Natarajan)</strong><br />
+            <code>mcet_admin</code> / <code>Admin@MCET2026</code>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm fill-demo" data-role="admin" data-id="mcet_admin" data-pw="Admin@MCET2026">Fill</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Password Recovery</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeForgotModal">Close</button>
+      </div>
+      <form id="forgotRequestForm">
+        <div class="form-group">
+          <label for="fpRole">Account Role</label>
+          <select id="fpRole" class="form-control">
+            <option value="student">Student</option>
+            <option value="parent">Parent</option>
+            <option value="warden">Warden</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fpIdentifier">Register Number / Parent ID / Mobile / Warden ID</label>
+          <input type="text" id="fpIdentifier" class="form-control" required placeholder="e.g. 727623BCS001" />
+        </div>
+        <button type="submit" class="btn btn-blue">Request Verification OTP</button>
+      </form>
+
+      <div id="fpStep2" style="display:none;margin-top:18px;border-top:1px solid var(--slate-200);padding-top:16px;">
+        <div id="fpOtpNotice" class="badge badge-info" style="margin-bottom:10px;white-space:normal;"></div>
+        <form id="forgotConfirmForm">
+          <div class="form-group">
+            <label for="fpOtp">6-Digit Verification OTP</label>
+            <input type="text" id="fpOtp" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="fpNewPassword">New Password (min 8 chars)</label>
+            <input type="password" id="fpNewPassword" class="form-control" required minlength="8" />
+          </div>
+          <button type="submit" class="btn btn-success">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Dr.MCET Smart Hostel Management System</strong> &bull; Pollachi, Tamil Nadu</div>
+      <div>Role-Based RBAC &amp; CSRF Protected Portal</div>
+    </div>
+  </footer>
+
+  <script src="/js/script.js"></script>
+  <script>
+    (function () {
+      const { apiFetch, showToast } = window.McetPortal;
+
+      const ROLE_META = {
+        student: {
+          eyebrow: "Student Portal",
+          heading: "Student Hostel Login",
+          desc: "Sign in with your Dr.MCET Register Number to access attendance, Face Auth, mess menu, and leave requests.",
+          label: "Student ID / Register Number",
+          placeholder: "e.g. 727623BCS001",
+          showFace: true,
+          allowForgot: true
+        },
+        parent: {
+          eyebrow: "Parent Portal",
+          heading: "Parent Monitoring Login",
+          desc: "Sign in with your Parent ID or Registered Mobile Number to monitor your ward's attendance and confirm leaves.",
+          label: "Parent ID / Registered Mobile Number",
+          placeholder: "e.g. PAR001 or 9842211001",
+          showFace: false,
+          allowForgot: true
+        },
+        warden: {
+          eyebrow: "Warden Portal",
+          heading: "Hostel Warden Control Login",
+          desc: "Sign in with your Warden ID to verify roll calls, review face auth logs, and manage leaves & complaints.",
+          label: "Warden ID",
+          placeholder: "e.g. WRD001",
+          showFace: false,
+          allowForgot: true
+        },
+        admin: {
+          eyebrow: "Administration Portal",
+          heading: "System Administrator Login",
+          desc: "Authorized administrative access for user management, hostel blocks, rooms, session rules, and audit logs.",
+          label: "Admin Username",
+          placeholder: "e.g. mcet_admin",
+          showFace: false,
+          allowForgot: false
+        }
+      };
+
+      let activeRole = "student";
+      const params = new URLSearchParams(window.location.search);
+      const qRole = (params.get("role") || "").toLowerCase();
+      if (ROLE_META[qRole]) activeRole = qRole;
+
+      const tabBtns = document.querySelectorAll(".role-tab-btn");
+      function setRole(role) {
+        activeRole = role;
+        const meta = ROLE_META[role];
+        tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.role === role));
+        document.getElementById("portalEyebrow").textContent = meta.eyebrow;
+        document.getElementById("portalHeading").textContent = meta.heading;
+        document.getElementById("portalDesc").textContent = meta.desc;
+        document.getElementById("identifierLabel").textContent = meta.label;
+        document.getElementById("identifierInput").placeholder = meta.placeholder;
+        document.getElementById("studentFaceNote").style.display = meta.showFace ? "block" : "none";
+        document.getElementById("forgotPasswordBtn").style.display = meta.allowForgot ? "inline-flex" : "none";
+        document.getElementById("loginErrorBox").style.display = "none";
+      }
+
+      tabBtns.forEach((b) => b.addEventListener("click", () => setRole(b.dataset.role)));
+      setRole(activeRole);
+
+      document.querySelectorAll(".fill-demo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setRole(btn.dataset.role);
+          document.getElementById("identifierInput").value = btn.dataset.id;
+          document.getElementById("passwordInput").value = btn.dataset.pw;
+          showToast(`Filled demo credentials for ${btn.dataset.role} portal.`, "info");
+        });
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("loginErrorBox");
+        const submitBtn = document.getElementById("loginSubmitBtn");
+        errBox.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Authenticating...";
+
+        try {
+          const data = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              role: activeRole,
+              identifier: document.getElementById("identifierInput").value.trim(),
+              password: document.getElementById("passwordInput").value
+            })
+          });
+          showToast("Authentication successful! Opening dashboard...", "success");
+          let dest = data.redirect || `/${activeRole}.html`;
+          if (activeRole === "student" && document.getElementById("goToFaceAuthCheck").checked) {
+            dest += "#face";
+          }
+          window.location.href = dest;
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.style.display = "block";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        }
+      });
+
+      // Forgot Password Modal
+      const forgotModal = document.getElementById("forgotModal");
+      document.getElementById("forgotPasswordBtn").addEventListener("click", () => {
+        if (activeRole !== "admin") document.getElementById("fpRole").value = activeRole;
+        forgotModal.classList.add("open");
+      });
+      document.getElementById("closeForgotModal").addEventListener("click", () => forgotModal.classList.remove("open"));
+
+      document.getElementById("forgotRequestForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiFetch("/api/auth/forgot-password/request", {
+            method: "POST",
+            body: JSON.stringify({
+              role: document.getElementById("fpRole").value,
+              identifier: document.getElementById("fpIdentifier").value.trim()
+            })
+          });
+          document.getElementById("fpStep2").style.display = "block";
+          document.getElementById("fpOtpNotice").textContent = res.demo_otp
+            ? `Demo OTP: ${res.demo_otp} (${res.demo_note})`
+            : `OTP dispatched to ${res.masked_contact}`;
+          showToast("OTP generated.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("forgotConfirmForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiFetch("/api/auth/forgot-password/confirm", {
+            method: "POST",
+            body: JSON.stringify({
+              role: document.getElementById("fpRole").value,
+              identifier: document.getElementById("fpIdentifier").value.trim(),
+              otp: document.getElementById("fpOtp").value.trim(),
+              new_password: document.getElementById("fpNewPassword").value
+            })
+          });
+          showToast(res.message, "success");
+          forgotModal.classList.remove("open");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

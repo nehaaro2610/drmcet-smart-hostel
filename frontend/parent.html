@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parent Dashboard | Dr.MCET Smart Hostel System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="dashboardSidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/drmcet-crest.svg" alt="Dr.MCET" />
+        <div>
+          <h2>Dr.MCET Hostel</h2>
+          <span>Parent Monitoring</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="sidebar-link active" data-tab="overview">Ward Overview</button>
+        <button type="button" class="sidebar-link" data-tab="attendance">Attendance History</button>
+        <button type="button" class="sidebar-link" data-tab="leaves">Leave Tracking &amp; Confirm</button>
+        <button type="button" class="sidebar-link" data-tab="complaints">Complaint Updates</button>
+        <button type="button" class="sidebar-link" data-tab="mess">Hostel Mess Menu</button>
+        <button type="button" class="sidebar-link" data-tab="notifications">Notifications <span class="nav-badge" id="pNotifBadge" style="display:none;">0</span></button>
+        <button type="button" class="sidebar-link" data-tab="location">Hostel Location</button>
+        <button type="button" class="sidebar-link" data-tab="logout">Logout</button>
+      </nav>
+      <div class="sidebar-footer">Restricted strictly to linked ward data</div>
+    </aside>
+
+    <div class="main-workspace">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn">Menu</button>
+          <div class="topbar-title">
+            <h1 id="pPageTitle">Parent Monitoring Dashboard</h1>
+            <p>Dr. Mahalingam College of Engineering and Technology, Pollachi</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="user-pill">Parent: <span id="topParentName">Loading...</span></div>
+        </div>
+      </header>
+
+      <main class="workspace-content">
+        <!-- OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="card" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div>
+              <span class="badge badge-info" style="margin-bottom:6px;">Linked Student Profile</span>
+              <h3 style="margin:0;color:var(--navy-900);" id="wardName">---</h3>
+              <div style="font-size:0.86rem;color:var(--slate-600);" id="wardDetails">---</div>
+            </div>
+            <div id="wardBadges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Monthly Attendance %</div>
+              <div class="kpi-value" id="pAttPct">0%</div>
+              <div class="kpi-sub" id="pAttElig">C-Module Computed</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">Today's Roll Call</div>
+              <div class="kpi-value" style="font-size:1.1rem;" id="pTodayStatus">---</div>
+              <div class="kpi-sub">Morning &amp; Evening Sessions</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-label">Leave Requests</div>
+              <div class="kpi-value" id="pLeaveCount">0</div>
+              <div class="kpi-sub" id="pLeavePendingConfirm">Awaiting confirmation</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">Hostel Complaints</div>
+              <div class="kpi-value" id="pCmpCount">0</div>
+              <div class="kpi-sub">Ward's maintenance tickets</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h4>Monthly Attendance Percentage</h4>
+              <div class="chart-box"><canvas id="pMonthlyChart"></canvas></div>
+            </div>
+            <div class="card">
+              <h4>Attendance Breakdown</h4>
+              <div class="chart-box"><canvas id="pDistChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section class="tab-panel" id="tab-attendance">
+          <div class="card">
+            <h4>Ward's Attendance History</h4>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Session</th><th>Status</th><th>Time</th><th>Method</th><th>Verification</th></tr></thead>
+                <tbody id="pAttBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEAVES -->
+        <section class="tab-panel" id="tab-leaves">
+          <div class="card">
+            <h4>Leave Applications &amp; Parent Confirmation</h4>
+            <p style="font-size:0.86rem;margin-bottom:14px;">Review your ward's leave applications and confirm or decline prior to Warden approval.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Leave Details</th><th>Schedule</th><th>Parent Confirm</th><th>Institutional Status</th><th>Action</th></tr></thead>
+                <tbody id="pLeavesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPLAINTS -->
+        <section class="tab-panel" id="tab-complaints">
+          <div class="card">
+            <h4>Ward's Hostel Complaint Updates</h4>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Category &amp; Issue</th><th>Submitted</th><th>Assigned Staff</th><th>Status</th><th>Resolution Note</th></tr></thead>
+                <tbody id="pCmpBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESS -->
+        <section class="tab-panel" id="tab-mess">
+          <div class="card">
+            <h4>Dr.MCET Hostel Weekly Pure Vegetarian Mess Menu</h4>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Evening Snacks</th><th>Dinner</th></tr></thead>
+                <tbody id="pMessBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="tab-panel" id="tab-notifications">
+          <div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <h4 style="margin:0;">Parent Notifications &amp; Hostel Alerts</h4>
+            <button type="button" class="btn btn-outline btn-sm" id="pMarkAllRead">Mark All Read</button>
+          </div>
+          <div id="pNotifList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <!-- LOCATION -->
+        <section class="tab-panel" id="tab-location">
+          <div class="grid-2">
+            <div class="map-container" id="parentHostelMap"></div>
+            <div class="card">
+              <h4>Dr.MCET Hostel Campus Location</h4>
+              <p>Udumalai Road, Mackkinaickenpatti (Post), Pollachi - 642003, Coimbatore District, Tamil Nadu</p>
+              <p style="margin-top:10px;"><strong>Coordinates:</strong> 10.6547&deg; N, 77.0458&deg; E</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=10.6547,77.0458" target="_blank" rel="noopener" class="btn btn-primary">Directions on Google Maps</a>
+                <a href="https://www.openstreetmap.org/?mlat=10.6547&mlon=77.0458#map=17/10.6547/77.0458" target="_blank" rel="noopener" class="btn btn-outline">View OpenStreetMap</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/script.js"></script>
+  <script>
+    (async function () {
+      const P = window.McetPortal;
+      const user = await P.requireRole("parent");
+      if (!user) return;
+      document.getElementById("topParentName").textContent = `${user.parent.full_name} (${user.parent.parent_code})`;
+
+      P.initDashboardSidebar((tab) => {
+        if (tab === "location") setTimeout(() => P.renderHostelMap("parentHostelMap"), 80);
+      });
+
+      async function loadOverview() {
+        const data = await P.apiFetch("/api/parent/overview");
+        const st = data.linked_student;
+        document.getElementById("wardName").textContent = `${st.full_name} (${st.register_number})`;
+        document.getElementById("wardDetails").textContent = `${st.department} • ${st.year_of_study} • ${st.hostel_name || "Dr.MCET Hostel"}`;
+        document.getElementById("wardBadges").innerHTML = `
+          <span class="badge badge-neutral">Block: ${P.escapeHtml(st.block_name || "-")}</span>
+          <span class="badge badge-neutral">Room: ${P.escapeHtml(st.room_number || "-")}</span>
+          ${P.statusBadge(st.status)}
+        `;
+
+        const leaves = data.leaves || [];
+        document.getElementById("pLeaveCount").textContent = leaves.length;
+        const needConfirm = leaves.filter((l) => l.parent_confirmation === "Pending").length;
+        document.getElementById("pLeavePendingConfirm").textContent = `${needConfirm} awaiting parent confirmation`;
+
+        document.getElementById("pLeavesBody").innerHTML = leaves.map((l) => `
+          <tr>
+            <td><strong>${P.escapeHtml(l.leave_code)}</strong></td>
+            <td><strong>${P.escapeHtml(l.leave_type)}</strong><br><small>${P.escapeHtml(l.destination)} &mdash; ${P.escapeHtml(l.reason)}</small></td>
+            <td style="font-size:0.78rem;">${P.escapeHtml(l.departure_datetime)}<br>to ${P.escapeHtml(l.return_datetime)}</td>
+            <td>${P.statusBadge(l.parent_confirmation)}</td>
+            <td>${P.statusBadge(l.status)}<br><small>${P.escapeHtml(l.warden_remarks || "")}</small></td>
+            <td>
+              ${l.parent_confirmation === "Pending" && l.status === "Pending" ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-success btn-sm p-confirm-btn" data-id="${l.id}" data-dec="Confirmed">Confirm</button>
+                  <button type="button" class="btn btn-danger btn-sm p-confirm-btn" data-id="${l.id}" data-dec="Declined">Decline</button>
+                </div>
+              ` : `<span style="font-size:0.78rem;color:var(--slate-500);">${P.escapeHtml(l.parent_remarks || "Recorded")}</span>`}
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="6">No leave requests found.</td></tr>`;
+
+        document.querySelectorAll(".p-confirm-btn").forEach((b) => {
+          b.addEventListener("click", async () => {
+            try {
+              const res = await P.apiFetch(`/api/leaves/${b.dataset.id}/parent-confirm`, {
+                method: "POST",
+                body: JSON.stringify({ decision: b.dataset.dec })
+              });
+              P.showToast(res.message, "success");
+              loadOverview();
+              loadNotifs();
+            } catch (err) {
+              P.showToast(err.message, "error");
+            }
+          });
+        });
+
+        const cmps = data.complaints || [];
+        document.getElementById("pCmpCount").textContent = cmps.length;
+        document.getElementById("pCmpBody").innerHTML = cmps.map((c) => `
+          <tr>
+            <td><strong>${P.escapeHtml(c.complaint_code)}</strong></td>
+            <td><span class="badge badge-neutral">${P.escapeHtml(c.category)}</span> <strong>${P.escapeHtml(c.title)}</strong></td>
+            <td style="font-size:0.78rem;">${P.escapeHtml(c.created_at)}</td>
+            <td>${P.escapeHtml(c.assigned_staff || "-")}</td>
+            <td>${P.statusBadge(c.status)}</td>
+            <td style="font-size:0.8rem;">${P.escapeHtml(c.resolution_notes || "-")}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="6">No complaints found.</td></tr>`;
+      }
+
+      async function loadAttendance() {
+        const data = await P.apiFetch("/api/attendance/my");
+        const an = data.analytics;
+        P.animateCounter(document.getElementById("pAttPct"), an.effective_percentage, "%");
+        document.getElementById("pAttElig").textContent = an.eligibility_status;
+        document.getElementById("pTodayStatus").innerHTML = data.today_records.length
+          ? data.today_records.map((r) => `${P.escapeHtml(r.session)}: ${P.statusBadge(r.status)}`).join(" ")
+          : `<span class="badge badge-warning">Pending Today</span>`;
+
+        const months = an.monthly_stats || [];
+        P.McetCharts.drawBarChart(document.getElementById("pMonthlyChart"), months.map((m) => m.month), months.map((m) => m.effective_percentage), { maxVal: 100, unit: "%" });
+        P.McetCharts.drawDoughnutChart(document.getElementById("pDistChart"), [
+          { label: "Present", value: an.present_count, color: "#15803d" },
+          { label: "Late", value: an.late_count, color: "#d97706" },
+          { label: "On Leave", value: an.leave_count, color: "#2563eb" },
+          { label: "Absent", value: an.absent_count, color: "#b91c1c" }
+        ]);
+
+        document.getElementById("pAttBody").innerHTML = data.records.map((r) => `
+          <tr>
+            <td>${P.escapeHtml(r.attendance_date)}</td>
+            <td><strong>${P.escapeHtml(r.session)}</strong></td>
+            <td>${P.statusBadge(r.status)}</td>
+            <td>${P.escapeHtml(r.marked_time || "-")}</td>
+            <td>${P.escapeHtml(r.verification_method)}</td>
+            <td>${P.statusBadge(r.verification_status)}</td>
+          </tr>
+        `).join("");
+      }
+
+      async function loadMess() {
+        const data = await P.apiFetch("/api/mess/menu");
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        const byDay = {};
+        data.weekly_menu.forEach((r) => {
+          byDay[r.day_of_week] = byDay[r.day_of_week] || {};
+          byDay[r.day_of_week][r.meal_type] = r;
+        });
+        document.getElementById("pMessBody").innerHTML = days.map((d) => {
+          const row = byDay[d] || {};
+          return `
+            <tr ${d === data.today ? 'style="background:var(--blue-50);"' : ""}>
+              <td><strong>${d}</strong></td>
+              <td>${P.escapeHtml(row["Breakfast"]?.items || "-")}</td>
+              <td>${P.escapeHtml(row["Lunch"]?.items || "-")}</td>
+              <td>${P.escapeHtml(row["Evening Snacks"]?.items || "-")}</td>
+              <td>${P.escapeHtml(row["Dinner"]?.items || "-")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      async function loadNotifs() {
+        const data = await P.apiFetch("/api/notifications");
+        const badge = document.getElementById("pNotifBadge");
+        badge.style.display = data.unread_count > 0 ? "inline-block" : "none";
+        badge.textContent = data.unread_count;
+        document.getElementById("pNotifList").innerHTML = (data.notifications || []).map((n) => `
+          <div class="card">
+            <strong>${P.escapeHtml(n.title)}</strong> <span class="badge badge-neutral">${P.escapeHtml(n.category)}</span>
+            <p style="margin:4px 0;">${P.escapeHtml(n.message)}</p>
+            <small style="color:var(--slate-500);">${P.escapeHtml(n.created_at)}</small>
+          </div>
+        `).join("") || `<div class="card"><p>No notifications yet.</p></div>`;
+      }
+
+      document.getElementById("pMarkAllRead").addEventListener("click", async () => {
+        await P.apiFetch("/api/notifications/read-all", { method: "POST" });
+        loadNotifs();
+      });
+
+      await Promise.all([loadOverview(), loadAttendance(), loadMess(), loadNotifs()]);
+    })();
+  </script>
+</body>
+</html>
